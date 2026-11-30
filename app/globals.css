@@ -95,7 +95,14 @@ button.ask:disabled { opacity: 0.6; cursor: wait; }
   margin-top: 16px;
 }
 
-.examples button {
+.models {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.models button, .examples button {
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink);
@@ -104,6 +111,12 @@ button.ask:disabled { opacity: 0.6; cursor: wait; }
   cursor: pointer;
   font-family: "Segoe UI", sans-serif;
   font-size: 13px;
+}
+
+.models button[data-on="true"] {
+  background: var(--pine);
+  color: white;
+  border-color: var(--pine);
 }
 
 .result {

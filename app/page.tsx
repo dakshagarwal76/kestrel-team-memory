@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Board } from "@/components/board";
 import { Channel } from "@/components/channel";
 
@@ -40,18 +40,29 @@ type Payload = {
 
 export default function HomePage() {
   const [question, setQuestion] = useState(EXAMPLES[1]);
+  const [model, setModel] = useState("cursor");
+  const [models, setModels] = useState<Array<{ id: string; label: string }>>([{ id: "cursor", label: "Cursor" }]);
   const [result, setResult] = useState<Payload | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function ask(next = question) {
+  useEffect(() => {
+    void fetch("/api/models")
+      .then((response) => response.json())
+      .then((data: { models?: Array<{ id: string; label: string }> }) => {
+        if (data.models?.length) setModels(data.models);
+      })
+      .catch(() => undefined);
+  }, []);
+
+  async function ask(next = question, nextModel = model) {
     setBusy(true);
     setError("");
     try {
       const response = await fetch("/api/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question: next }),
+        body: JSON.stringify({ question: next, model: nextModel }),
       });
       if (!response.ok) throw new Error(`Request failed (${response.status})`);
       setResult((await response.json()) as Payload);
@@ -87,8 +98,15 @@ export default function HomePage() {
           onChange={(event) => setQuestion(event.target.value)}
           aria-label="Question"
         />
+        <div className="models" role="group" aria-label="Model">
+          {models.map((item) => (
+            <button key={item.id} type="button" data-on={model === item.id ? "true" : "false"} onClick={() => setModel(item.id)}>
+              {item.label}
+            </button>
+          ))}
+        </div>
         <div className="row">
-          <span className="lede">A general question such as “What is Docker?” skips the wiki and is answered directly.</span>
+          <span className="lede">A general question such as “What is Docker?” skips the wiki. Cursor is the default model. Company questions still use the documents.</span>
           <button className="ask" type="submit" disabled={busy}>
             {busy ? "Looking…" : "Ask"}
           </button>
@@ -101,7 +119,7 @@ export default function HomePage() {
             type="button"
             onClick={() => {
               setQuestion(example);
-              void ask(example);
+              void ask(example, model);
             }}
           >
             {example}

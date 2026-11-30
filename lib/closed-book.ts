@@ -1,14 +1,20 @@
 /** General questions skip the wiki and go straight to a model. */
 
+import { resolveModel } from "@/lib/models";
+
 type ChatResponse = {
   choices?: { message?: { content?: string } }[];
 };
 
-export async function answerClosedBook(question: string): Promise<{ text: string; model: string | null }> {
-  const keys = [process.env.GROQ_API_KEY, process.env.GROQ_API_KEY_2].map((key) => key?.trim()).filter((key): key is string => Boolean(key));
-  const model = process.env.GROQ_MODEL?.trim() || "llama-3.1-8b-instant";
-  const base = (process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1").replace(/\/$/, "");
-  if (!keys.length) return { text: "No language model key is configured.", model: null };
+export async function answerClosedBook(question: string, modelId?: string | null): Promise<{ text: string; model: string | null }> {
+  const choice = resolveModel(modelId);
+  const grok = choice.provider === "grok";
+  const keys = (grok ? [process.env.GROK_API_KEY, process.env.GROK_API_KEY_2] : [process.env.GROQ_API_KEY, process.env.GROQ_API_KEY_2])
+    .map((key) => key?.trim())
+    .filter((key): key is string => Boolean(key));
+  const base = (grok ? process.env.GROK_BASE_URL || "https://grok.claude.gg/v1" : process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1").replace(/\/$/, "");
+  const shown = choice.label === "Cursor" ? "Cursor" : choice.model;
+  if (!keys.length) return { text: "No language model key is configured.", model: shown };
 
   let last = "The model could not answer.";
   for (const key of keys) {
@@ -20,7 +26,7 @@ export async function answerClosedBook(question: string): Promise<{ text: string
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model,
+          model: choice.model,
           temperature: 0.2,
           max_tokens: 400,
           messages: [
@@ -38,10 +44,10 @@ export async function answerClosedBook(question: string): Promise<{ text: string
       }
       const data = (await response.json()) as ChatResponse;
       const text = data.choices?.[0]?.message?.content?.trim();
-      if (text) return { text, model };
+      if (text) return { text, model: shown };
     } catch {
       last = "The model could not be reached.";
     }
   }
-  return { text: last, model: null };
+  return { text: last, model: shown };
 }
