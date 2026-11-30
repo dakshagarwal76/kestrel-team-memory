@@ -54,6 +54,16 @@ if (shifted.answer !== "Friday 10:00-12:00 IST" || shifted.chosen_doc_id !== "D-
 }
 
 const memory = TeamMemory.fromDir(dataDir);
+const timeless = memory.ask("What is the deploy window for payments-api?");
+if (timeless.skipped || timeless.mode !== "timeless" || timeless.answer !== "Monday 09:00-11:00 IST") {
+  console.error("timeless company question did not retrieve", timeless.mode, timeless.answer, timeless.skipped);
+  process.exit(1);
+}
+const stillCurrent = memory.ask("What is the deploy window for payments-api now?");
+if (stillCurrent.mode !== "current" || stillCurrent.answer !== "Monday 09:00-11:00 IST") {
+  console.error("current cue was not kept", stillCurrent.mode, stillCurrent.answer);
+  process.exit(1);
+}
 const rows = JSON.parse(readFileSync(path.join(dataDir, "parity.json"), "utf8")) as Row[];
 const failures: string[] = [];
 

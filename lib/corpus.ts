@@ -13,6 +13,7 @@ export async function withLiveCorpus(dataDir = path.join(process.cwd(), "data"))
 export function routePolicy(answer: MemoryAnswer, model: string | null) {
   const names: Record<string, string> = {
     skip: "no_retrieval",
+    timeless: "timeless_semantic",
     current: "current_latest",
     historical: "historical_as_of",
     event: "event_window",
@@ -21,6 +22,7 @@ export function routePolicy(answer: MemoryAnswer, model: string | null) {
   };
   const summaries: Record<string, string> = {
     skip: "General question. The router skipped the wiki and sent the question to the model.",
+    timeless: "Company question with no date. Retrieval stays on, and the latest substantive page is shown.",
     current: "Company question about the current rule. Latest substantive decision wins. A formatting pass does not.",
     historical: "Dated question. The latest substantive decision that already existed on the as-of date wins.",
     event: "The question names a company event. Search the notes around that date.",
@@ -29,6 +31,7 @@ export function routePolicy(answer: MemoryAnswer, model: string | null) {
   };
   return {
     name: names[answer.mode] ?? answer.mode,
+    mode: answer.skipped ? "timeless" : answer.mode,
     retrieve: !answer.skipped && answer.mode !== "ambiguous" && answer.mode !== "invalid_date",
     summary: summaries[answer.mode] ?? answer.note,
     entity: answer.entity_id,

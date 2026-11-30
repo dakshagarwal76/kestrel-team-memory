@@ -229,7 +229,9 @@ function answerText(answer: Omit<MemoryAnswer, "text">): string {
   const lines: string[] = [];
   if (answer.note) lines.push(answer.note);
   lines.push(
-    `As of ${answer.as_of || "now"}, the ${attribute} for ${answer.entity_id} is ${answer.answer} (${answer.chosen_doc_id}, ${answer.chosen_source}, edited ${answer.chosen_edited}).`,
+    answer.mode === "timeless"
+      ? `The ${attribute} for ${answer.entity_id} is ${answer.answer} (${answer.chosen_doc_id}, ${answer.chosen_source}, edited ${answer.chosen_edited}).`
+      : `As of ${answer.as_of || "now"}, the ${attribute} for ${answer.entity_id} is ${answer.answer} (${answer.chosen_doc_id}, ${answer.chosen_source}, edited ${answer.chosen_edited}).`,
   );
   for (const item of answer.flagged_older) {
     if (item.edited > (answer.chosen_edited || "")) {
@@ -389,10 +391,11 @@ function scopeFor(question: string, reference: string, events: Map<string, Event
   const parsed = asOf(text, reference, eventId, events);
   if (parsed.invalid) return { mode: "invalid_date", entity_id: entityId, attribute, as_of: reference, event_id: null, note: "That date is not a real calendar day." };
   const explicit = parsed.found || eventId !== null;
+  const currentCue = /\b(now|current|currently|today|nowadays|right now|at present)\b/.test(text);
   let mode = explicit && parsed.as_of !== reference ? "historical" : "current";
   let day = parsed.as_of;
   if (!explicit) {
-    mode = "current";
+    mode = currentCue ? "current" : "timeless";
     day = reference;
   }
   return { mode, entity_id: entityId, attribute, as_of: day, event_id: eventId, note: parsed.note };

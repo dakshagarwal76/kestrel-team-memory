@@ -6,6 +6,7 @@ import { Channel } from "@/components/channel";
 
 const EXAMPLES = [
   "What is Docker?",
+  "What is the deploy window for payments-api?",
   "What is the deploy window for payments-api now?",
   "What was the deploy window for payouts-api on 1 May 2026?",
   "How did we handle the payments outage INC-0412?",
@@ -16,6 +17,7 @@ const EXAMPLES = [
 type Flag = { doc_id: string; value: string; edited: string; reason: string; title: string | null };
 type Policy = {
   name: string;
+  mode: string;
   retrieve: boolean;
   summary: string;
   entity: string | null;
@@ -134,6 +136,8 @@ export default function HomePage() {
               <div className="wide">{result.policy.summary}</div>
               <dt>Policy</dt>
               <dd>{result.policy.name.replaceAll("_", " ")}</dd>
+              <dt>Mode</dt>
+              <dd>{result.policy.mode}</dd>
               <dt>Retrieve</dt>
               <dd>{result.policy.retrieve ? "yes" : "no"}</dd>
               <dt>Reader</dt>
