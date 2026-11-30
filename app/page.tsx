@@ -1,7 +1,7 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Channel } from "@/components/channel";
 
 const EXAMPLES = [
   "What is Docker?",
@@ -79,7 +79,7 @@ export default function HomePage() {
     <main className="page">
       <div className="mark">
         <span>Kestrel Pay</span>
-        <span>Reference date 30 Nov 2026</span>
+        <span><Link href="/decisions">#decisions</Link></span>
       </div>
       <h1>Which page should we follow?</h1>
       <p className="lede">
@@ -167,8 +167,7 @@ export default function HomePage() {
           ))}
         </section>
       ) : null}
-      <Channel />
-      <p className="foot">Fictional company. Posted messages are added to the same corpus the questions read.</p>
+      <p className="foot">Fictional company. Reference date 30 Nov 2026.</p>
     </main>
   );
 }
