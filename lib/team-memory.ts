@@ -66,6 +66,8 @@ const ALIASES: [string, string][] = [
   ["corp vpn", "corp-vpn"],
   ["password-manager", "password-manager"],
   ["password manager", "password-manager"],
+  ["password-management", "password-manager"],
+  ["password management", "password-manager"],
 ];
 
 const EVENT_CUES: [string, string][] = [

@@ -64,6 +64,17 @@ if (timeless.skipped || timeless.mode !== "timeless" || !timeless.answer) {
   console.error("a company question with no rule was not timeless", timeless.mode, timeless.answer, timeless.skipped);
   process.exit(1);
 }
+const namedPassword = memory.ask("What is the primary tool for password-manager?");
+const paraphrasedPassword = memory.ask("what is the primary tool for password management?");
+if (
+  paraphrasedPassword.entity_id !== "password-manager" ||
+  paraphrasedPassword.attribute !== "primary_tool" ||
+  paraphrasedPassword.answer !== namedPassword.answer ||
+  paraphrasedPassword.chosen_doc_id !== namedPassword.chosen_doc_id
+) {
+  console.error("password management did not use the password-manager page", paraphrasedPassword.answer, paraphrasedPassword.chosen_doc_id);
+  process.exit(1);
+}
 const stillCurrent = memory.ask("What is the deploy window for payments-api now?");
 if (stillCurrent.mode !== "current" || stillCurrent.answer !== "Monday 09:00-11:00 IST") {
   console.error("current cue was not kept", stillCurrent.mode, stillCurrent.answer);
