@@ -130,7 +130,7 @@ export default function HomePage() {
               <dt>Attribute</dt>
               <dd>{result.policy.attribute ?? "none"}</dd>
               <dt>As of</dt>
-              <dd>{result.policy.as_of ?? "none"}</dd>
+              <dd>{result.policy.mode === "timeless" || !result.policy.as_of ? "-" : result.policy.as_of}</dd>
               <dt>Documents</dt>
               <dd>{result.policy.documents_considered}</dd>
               {result.policy.note ? (

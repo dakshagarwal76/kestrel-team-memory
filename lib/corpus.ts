@@ -37,7 +37,7 @@ export function routePolicy(answer: MemoryAnswer, model: string | null) {
     summary: summaries[answer.mode] ?? answer.note,
     entity: answer.entity_id,
     attribute: answer.attribute,
-    as_of: answer.as_of,
+    as_of: answer.mode === "timeless" ? null : answer.as_of,
     documents_considered: answer.retrieval_count,
     reader: answer.skipped ? (model ? `model ${model}` : "model") : answer.chosen_source ? `document ${answer.chosen_source}` : answer.retrieval_count ? "documents" : "document none",
     note: answer.note,
