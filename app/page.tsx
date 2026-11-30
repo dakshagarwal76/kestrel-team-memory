@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Board } from "@/components/board";
 import { Channel } from "@/components/channel";
 
 const EXAMPLES = [
@@ -83,12 +82,9 @@ export default function HomePage() {
         <span>Reference date 30 Nov 2026</span>
       </div>
       <h1>Which page should we follow?</h1>
-      <ol className="steps">
-        <li>Read a current rule in the list, or ask about one system.</li>
-        <li>To change a rule, post it in #decisions. Name the system and the rule.</li>
-        <li>Leave documents.jsonl alone. It is the old pages the questions search.</li>
-      </ol>
-      <Board />
+      <p className="lede">
+        Ask about one system. A date uses the page that was true then. No date still reads the documents. “Now” uses the latest substantive page.
+      </p>
       <form
         onSubmit={(event) => {
           event.preventDefault();
