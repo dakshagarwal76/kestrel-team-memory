@@ -1,0 +1,61 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { TeamMemory, type MemoryAnswer } from "../lib/team-memory";
+
+type Row = {
+  question: string;
+  skipped: boolean;
+  mode: string;
+  answer: string;
+  entity_id: string | null;
+  attribute: string | null;
+  as_of: string | null;
+  chosen_doc_id: string | null;
+  chosen_edited: string | null;
+  chosen_source: string | null;
+  note: string;
+  text: string;
+  flagged: { doc_id: string; value: string; edited: string; reason: string }[];
+};
+
+const dataDir = path.join(process.cwd(), "data");
+const memory = TeamMemory.fromDir(dataDir);
+const rows = JSON.parse(readFileSync(path.join(dataDir, "parity.json"), "utf8")) as Row[];
+const failures: string[] = [];
+
+function same(answer: MemoryAnswer, row: Row): boolean {
+  return (
+    answer.skipped === row.skipped &&
+    answer.mode === row.mode &&
+    answer.answer === row.answer &&
+    answer.entity_id === row.entity_id &&
+    answer.attribute === row.attribute &&
+    answer.as_of === row.as_of &&
+    answer.chosen_doc_id === row.chosen_doc_id &&
+    answer.chosen_edited === row.chosen_edited &&
+    answer.chosen_source === row.chosen_source &&
+    answer.note === row.note &&
+    answer.text === row.text &&
+    JSON.stringify(answer.flagged_older) === JSON.stringify(row.flagged)
+  );
+}
+
+for (const row of rows) {
+  const answer = memory.ask(row.question);
+  if (!same(answer, row)) {
+    failures.push(
+      `${JSON.stringify(row.question)}\n  py ${row.mode} ${row.answer} ${row.chosen_doc_id} ${row.as_of}\n  ts ${answer.mode} ${answer.answer} ${answer.chosen_doc_id} ${answer.as_of}\n  py text ${row.text}\n  ts text ${answer.text}`,
+    );
+  }
+}
+
+if (!rows.length) {
+  console.error("parity.json is empty");
+  process.exit(1);
+}
+if (failures.length) {
+  console.error(failures.slice(0, 12).join("\n\n"));
+  console.error(`\n${failures.length} of ${rows.length} answers differ`);
+  process.exit(1);
+}
+console.log(`matched ${rows.length} python answers`);

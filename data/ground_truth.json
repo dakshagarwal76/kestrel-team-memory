@@ -1,0 +1,1366 @@
+{
+  "events": [
+    {
+      "event_id": "EVT-SEED",
+      "name": "Seed round closed",
+      "date": "2022-03-15"
+    },
+    {
+      "event_id": "EVT-CLOUD",
+      "name": "Cloud migration",
+      "date": "2023-06-01"
+    },
+    {
+      "event_id": "EVT-SPLIT",
+      "name": "Ledger store split",
+      "date": "2023-11-20"
+    },
+    {
+      "event_id": "EVT-SOC2",
+      "name": "SOC 2 Type II audit",
+      "date": "2024-02-12"
+    },
+    {
+      "event_id": "EVT-SERIESB",
+      "name": "Series B close",
+      "date": "2024-09-18"
+    },
+    {
+      "event_id": "EVT-OUTAGE",
+      "name": "Payments outage INC-0412",
+      "date": "2025-04-07"
+    },
+    {
+      "event_id": "EVT-PCI",
+      "name": "PCI DSS recertification",
+      "date": "2025-12-09"
+    },
+    {
+      "event_id": "EVT-REORG",
+      "name": "Platform and support reorg",
+      "date": "2026-03-02"
+    }
+  ],
+  "entities": [
+    {
+      "entity_id": "payments-api",
+      "name": "payments-api",
+      "group": "service",
+      "held_out": false,
+      "attributes": [
+        {
+          "attribute": "deploy_window",
+          "versions": [
+            {
+              "fact_id": "F-payments-api-deploy_window-1",
+              "value": "Tuesday 14:00-16:00 IST",
+              "valid_from": "2022-01-01",
+              "valid_to": "2023-05-31",
+              "reason": "founding release train",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-payments-api-deploy_window-2",
+              "value": "Thursday 11:00-13:00 IST",
+              "valid_from": "2023-06-01",
+              "valid_to": "2024-09-17",
+              "reason": "cloud migration window",
+              "trigger_event": "EVT-CLOUD"
+            },
+            {
+              "fact_id": "F-payments-api-deploy_window-3",
+              "value": "Wednesday 16:00-18:00 IST",
+              "valid_from": "2024-09-18",
+              "valid_to": "2025-04-06",
+              "reason": "series B traffic shift",
+              "trigger_event": "EVT-SERIESB"
+            },
+            {
+              "fact_id": "F-payments-api-deploy_window-4",
+              "value": "Tuesday 14:00-16:00 IST",
+              "valid_from": "2025-04-07",
+              "valid_to": "2026-03-01",
+              "reason": "restored pre-outage window",
+              "trigger_event": "EVT-OUTAGE"
+            },
+            {
+              "fact_id": "F-payments-api-deploy_window-5",
+              "value": "Monday 09:00-11:00 IST",
+              "valid_from": "2026-03-02",
+              "valid_to": null,
+              "reason": "reorg weekday train",
+              "trigger_event": "EVT-REORG"
+            }
+          ]
+        },
+        {
+          "attribute": "sla_target",
+          "versions": [
+            {
+              "fact_id": "F-payments-api-sla_target-1",
+              "value": "99.5% calendar month",
+              "valid_from": "2022-01-01",
+              "valid_to": "2023-05-31",
+              "reason": "early payments target",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-payments-api-sla_target-2",
+              "value": "99.9% calendar month",
+              "valid_from": "2023-06-01",
+              "valid_to": "2025-04-06",
+              "reason": "post-migration SLO",
+              "trigger_event": "EVT-CLOUD"
+            },
+            {
+              "fact_id": "F-payments-api-sla_target-3",
+              "value": "99.0% calendar month",
+              "valid_from": "2025-04-07",
+              "valid_to": "2025-12-08",
+              "reason": "outage grace SLO",
+              "trigger_event": "EVT-OUTAGE"
+            },
+            {
+              "fact_id": "F-payments-api-sla_target-4",
+              "value": "99.95% rolling 30 days",
+              "valid_from": "2025-12-09",
+              "valid_to": null,
+              "reason": "pci SLO reset",
+              "trigger_event": "EVT-PCI"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "payouts-api",
+      "name": "payouts-api",
+      "group": "service",
+      "held_out": true,
+      "attributes": [
+        {
+          "attribute": "deploy_window",
+          "versions": [
+            {
+              "fact_id": "F-payouts-api-deploy_window-1",
+              "value": "Friday 15:00-17:00 IST",
+              "valid_from": "2022-08-16",
+              "valid_to": "2023-05-31",
+              "reason": "seed-funded payouts launch",
+              "trigger_event": "EVT-SEED"
+            },
+            {
+              "fact_id": "F-payouts-api-deploy_window-2",
+              "value": "Tuesday 14:00-16:00 IST",
+              "valid_from": "2023-06-01",
+              "valid_to": "2025-04-06",
+              "reason": "aligned to payments window",
+              "trigger_event": "EVT-CLOUD"
+            },
+            {
+              "fact_id": "F-payouts-api-deploy_window-3",
+              "value": "Thursday 11:00-13:00 IST",
+              "valid_from": "2025-04-07",
+              "valid_to": "2026-05-31",
+              "reason": "split off payments after outage",
+              "trigger_event": "EVT-OUTAGE"
+            },
+            {
+              "fact_id": "F-payouts-api-deploy_window-4",
+              "value": "Monday 09:00-11:00 IST",
+              "valid_from": "2026-06-01",
+              "valid_to": null,
+              "reason": "joined monday train",
+              "trigger_event": null
+            }
+          ]
+        },
+        {
+          "attribute": "sla_target",
+          "versions": [
+            {
+              "fact_id": "F-payouts-api-sla_target-1",
+              "value": "99.5% calendar month",
+              "valid_from": "2022-08-16",
+              "valid_to": "2024-02-11",
+              "reason": "launch SLO",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-payouts-api-sla_target-2",
+              "value": "99.9% calendar month",
+              "valid_from": "2024-02-12",
+              "valid_to": "2025-04-06",
+              "reason": "soc2 customer commitment",
+              "trigger_event": "EVT-SOC2"
+            },
+            {
+              "fact_id": "F-payouts-api-sla_target-3",
+              "value": "99.5% calendar month",
+              "valid_from": "2025-04-07",
+              "valid_to": "2025-12-08",
+              "reason": "outage temporary SLO",
+              "trigger_event": "EVT-OUTAGE"
+            },
+            {
+              "fact_id": "F-payouts-api-sla_target-4",
+              "value": "99.95% rolling 30 days",
+              "valid_from": "2025-12-09",
+              "valid_to": "2026-08-31",
+              "reason": "pci payouts SLO",
+              "trigger_event": "EVT-PCI"
+            },
+            {
+              "fact_id": "F-payouts-api-sla_target-5",
+              "value": "99.9% calendar month",
+              "valid_from": "2026-09-01",
+              "valid_to": null,
+              "reason": "restored soc2 wording",
+              "trigger_event": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "ledger-db",
+      "name": "ledger-db",
+      "group": "service",
+      "held_out": false,
+      "attributes": [
+        {
+          "attribute": "retention_period",
+          "versions": [
+            {
+              "fact_id": "F-ledger-db-retention_period-1",
+              "value": "7 years",
+              "valid_from": "2022-01-01",
+              "valid_to": "2023-11-19",
+              "reason": "founding books policy",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-ledger-db-retention_period-2",
+              "value": "10 years",
+              "valid_from": "2023-11-20",
+              "valid_to": "2025-12-08",
+              "reason": "cold storage stayed on the db",
+              "trigger_event": "EVT-SPLIT"
+            },
+            {
+              "fact_id": "F-ledger-db-retention_period-3",
+              "value": "7 years",
+              "valid_from": "2025-12-09",
+              "valid_to": "2026-03-01",
+              "reason": "pci scope cut",
+              "trigger_event": "EVT-PCI"
+            },
+            {
+              "fact_id": "F-ledger-db-retention_period-4",
+              "value": "10 years plus 90 days hot",
+              "valid_from": "2026-03-02",
+              "valid_to": null,
+              "reason": "reorg finance hold",
+              "trigger_event": "EVT-REORG"
+            }
+          ]
+        },
+        {
+          "attribute": "rollback_owner",
+          "versions": [
+            {
+              "fact_id": "F-ledger-db-rollback_owner-1",
+              "value": "rishi",
+              "valid_from": "2022-01-01",
+              "valid_to": "2024-02-11",
+              "reason": "first sre owner",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-ledger-db-rollback_owner-2",
+              "value": "neel",
+              "valid_from": "2024-02-12",
+              "valid_to": "2025-06-30",
+              "reason": "soc2 named backup",
+              "trigger_event": "EVT-SOC2"
+            },
+            {
+              "fact_id": "F-ledger-db-rollback_owner-3",
+              "value": "shashank",
+              "valid_from": "2025-07-01",
+              "valid_to": "2026-06-14",
+              "reason": "finance-led rollback",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-ledger-db-rollback_owner-4",
+              "value": "daksh",
+              "valid_from": "2026-06-15",
+              "valid_to": null,
+              "reason": "relay named a new owner",
+              "trigger_event": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "ledger-cache",
+      "name": "ledger-cache",
+      "group": "service",
+      "held_out": true,
+      "attributes": [
+        {
+          "attribute": "retention_period",
+          "versions": [
+            {
+              "fact_id": "F-ledger-cache-retention_period-1",
+              "value": "24 hours",
+              "valid_from": "2023-11-20",
+              "valid_to": "2024-09-17",
+              "reason": "cache born at the split",
+              "trigger_event": "EVT-SPLIT"
+            },
+            {
+              "fact_id": "F-ledger-cache-retention_period-2",
+              "value": "72 hours",
+              "valid_from": "2024-09-18",
+              "valid_to": "2025-12-08",
+              "reason": "series B read volume",
+              "trigger_event": "EVT-SERIESB"
+            },
+            {
+              "fact_id": "F-ledger-cache-retention_period-3",
+              "value": "6 hours",
+              "valid_from": "2025-12-09",
+              "valid_to": "2026-08-18",
+              "reason": "pci tightened cache",
+              "trigger_event": "EVT-PCI"
+            },
+            {
+              "fact_id": "F-ledger-cache-retention_period-4",
+              "value": "48 hours",
+              "valid_from": "2026-08-19",
+              "valid_to": null,
+              "reason": "summer review relaxed it",
+              "trigger_event": null
+            }
+          ]
+        },
+        {
+          "attribute": "rollback_owner",
+          "versions": [
+            {
+              "fact_id": "F-ledger-cache-rollback_owner-1",
+              "value": "rishi",
+              "valid_from": "2023-11-20",
+              "valid_to": "2024-09-17",
+              "reason": "cache owner at the split",
+              "trigger_event": "EVT-SPLIT"
+            },
+            {
+              "fact_id": "F-ledger-cache-rollback_owner-2",
+              "value": "vikram",
+              "valid_from": "2024-09-18",
+              "valid_to": "2025-04-06",
+              "reason": "series B cache oncall",
+              "trigger_event": "EVT-SERIESB"
+            },
+            {
+              "fact_id": "F-ledger-cache-rollback_owner-3",
+              "value": "leela",
+              "valid_from": "2025-04-07",
+              "valid_to": "2026-03-01",
+              "reason": "outage cache duty",
+              "trigger_event": "EVT-OUTAGE"
+            },
+            {
+              "fact_id": "F-ledger-cache-rollback_owner-4",
+              "value": "rishi",
+              "valid_from": "2026-03-02",
+              "valid_to": "2026-09-30",
+              "reason": "reorg returned cache to rishi",
+              "trigger_event": "EVT-REORG"
+            },
+            {
+              "fact_id": "F-ledger-cache-rollback_owner-5",
+              "value": "anika",
+              "valid_from": "2026-10-01",
+              "valid_to": null,
+              "reason": "security took cache rollback",
+              "trigger_event": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "auth-service",
+      "name": "auth-service",
+      "group": "service",
+      "held_out": false,
+      "attributes": [
+        {
+          "attribute": "deploy_window",
+          "versions": [
+            {
+              "fact_id": "F-auth-service-deploy_window-1",
+              "value": "Monday 07:00-08:00 IST",
+              "valid_from": "2022-01-01",
+              "valid_to": "2024-02-11",
+              "reason": "quiet auth window",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-auth-service-deploy_window-2",
+              "value": "Saturday 22:00-23:00 IST",
+              "valid_from": "2024-02-12",
+              "valid_to": "2026-01-05",
+              "reason": "soc2 maintenance night",
+              "trigger_event": "EVT-SOC2"
+            },
+            {
+              "fact_id": "F-auth-service-deploy_window-3",
+              "value": "Sunday 01:00-02:00 IST",
+              "valid_from": "2026-01-06",
+              "valid_to": null,
+              "reason": "new year freeze shift",
+              "trigger_event": null
+            }
+          ]
+        },
+        {
+          "attribute": "escalation_channel",
+          "versions": [
+            {
+              "fact_id": "F-auth-service-escalation_channel-1",
+              "value": "#auth-alerts",
+              "valid_from": "2022-01-01",
+              "valid_to": "2022-11-07",
+              "reason": "founding channel",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-auth-service-escalation_channel-2",
+              "value": "#auth-ops",
+              "valid_from": "2022-11-08",
+              "valid_to": "2023-05-31",
+              "reason": "daksh joined oncall",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-auth-service-escalation_channel-3",
+              "value": "#identity-oncall",
+              "valid_from": "2023-06-01",
+              "valid_to": "2025-04-06",
+              "reason": "cloud paging move",
+              "trigger_event": "EVT-CLOUD"
+            },
+            {
+              "fact_id": "F-auth-service-escalation_channel-4",
+              "value": "#sec-incident",
+              "valid_from": "2025-04-07",
+              "valid_to": "2026-03-01",
+              "reason": "shared after the outage",
+              "trigger_event": "EVT-OUTAGE"
+            },
+            {
+              "fact_id": "F-auth-service-escalation_channel-5",
+              "value": "Relay #auth-pager",
+              "valid_from": "2026-03-02",
+              "valid_to": null,
+              "reason": "reorg dedicated pager",
+              "trigger_event": "EVT-REORG"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "notification-worker",
+      "name": "notification-worker",
+      "group": "service",
+      "held_out": false,
+      "attributes": [
+        {
+          "attribute": "sla_target",
+          "versions": [
+            {
+              "fact_id": "F-notification-worker-sla_target-1",
+              "value": "95% within 60 seconds",
+              "valid_from": "2022-04-01",
+              "valid_to": "2023-12-31",
+              "reason": "worker launch target",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-notification-worker-sla_target-2",
+              "value": "99% within 30 seconds",
+              "valid_from": "2024-01-01",
+              "valid_to": "2025-04-06",
+              "reason": "calendar year SLO",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-notification-worker-sla_target-3",
+              "value": "90% within 5 minutes",
+              "valid_from": "2025-04-07",
+              "valid_to": "2026-06-30",
+              "reason": "degraded after the outage",
+              "trigger_event": "EVT-OUTAGE"
+            },
+            {
+              "fact_id": "F-notification-worker-sla_target-4",
+              "value": "99% within 15 seconds",
+              "valid_from": "2026-07-01",
+              "valid_to": null,
+              "reason": "restored delivery SLO",
+              "trigger_event": null
+            }
+          ]
+        },
+        {
+          "attribute": "escalation_channel",
+          "versions": [
+            {
+              "fact_id": "F-notification-worker-escalation_channel-1",
+              "value": "Harbor #notify-ops",
+              "valid_from": "2022-04-01",
+              "valid_to": "2024-09-17",
+              "reason": "launch channel",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-notification-worker-escalation_channel-2",
+              "value": "Harbor #customer-alerts",
+              "valid_from": "2024-09-18",
+              "valid_to": "2026-03-01",
+              "reason": "series B customer page",
+              "trigger_event": "EVT-SERIESB"
+            },
+            {
+              "fact_id": "F-notification-worker-escalation_channel-3",
+              "value": "Relay #notify-pager",
+              "valid_from": "2026-03-02",
+              "valid_to": null,
+              "reason": "reorg pager split",
+              "trigger_event": "EVT-REORG"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "recon-worker",
+      "name": "recon-worker",
+      "group": "service",
+      "held_out": false,
+      "attributes": [
+        {
+          "attribute": "deploy_window",
+          "versions": [
+            {
+              "fact_id": "F-recon-worker-deploy_window-1",
+              "value": "Daily 02:00-02:30 IST",
+              "valid_from": "2022-01-15",
+              "valid_to": "2023-05-31",
+              "reason": "first batch window",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-recon-worker-deploy_window-2",
+              "value": "Daily 04:00-04:30 IST",
+              "valid_from": "2023-06-01",
+              "valid_to": "2024-08-31",
+              "reason": "moved off the migration",
+              "trigger_event": "EVT-CLOUD"
+            },
+            {
+              "fact_id": "F-recon-worker-deploy_window-3",
+              "value": "Weekdays 01:00-01:20 IST",
+              "valid_from": "2024-09-01",
+              "valid_to": "2025-12-08",
+              "reason": "shorter fiscal window",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-recon-worker-deploy_window-4",
+              "value": "Daily 03:10-03:40 IST",
+              "valid_from": "2025-12-09",
+              "valid_to": "2026-04-30",
+              "reason": "pci batch shift",
+              "trigger_event": "EVT-PCI"
+            },
+            {
+              "fact_id": "F-recon-worker-deploy_window-5",
+              "value": "Sunday 00:30-01:00 IST",
+              "valid_from": "2026-05-01",
+              "valid_to": null,
+              "reason": "monthly quiet sunday",
+              "trigger_event": null
+            }
+          ]
+        },
+        {
+          "attribute": "approval_required",
+          "versions": [
+            {
+              "fact_id": "F-recon-worker-approval_required-1",
+              "value": "none",
+              "valid_from": "2022-01-15",
+              "valid_to": "2024-09-17",
+              "reason": "automated recon",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-recon-worker-approval_required-2",
+              "value": "Marsh ops lead",
+              "valid_from": "2024-09-18",
+              "valid_to": "2026-03-01",
+              "reason": "series B sign-off",
+              "trigger_event": "EVT-SERIESB"
+            },
+            {
+              "fact_id": "F-recon-worker-approval_required-3",
+              "value": "daksh plus Marsh lead",
+              "valid_from": "2026-03-02",
+              "valid_to": null,
+              "reason": "local dual control trial",
+              "trigger_event": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "risk-engine",
+      "name": "risk-engine",
+      "group": "service",
+      "held_out": false,
+      "attributes": [
+        {
+          "attribute": "sla_target",
+          "versions": [
+            {
+              "fact_id": "F-risk-engine-sla_target-1",
+              "value": "p95 under 200ms",
+              "valid_from": "2022-06-01",
+              "valid_to": "2024-02-11",
+              "reason": "engine launch budget",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-risk-engine-sla_target-2",
+              "value": "p95 under 80ms",
+              "valid_from": "2024-02-12",
+              "valid_to": "2025-12-08",
+              "reason": "soc2 latency budget",
+              "trigger_event": "EVT-SOC2"
+            },
+            {
+              "fact_id": "F-risk-engine-sla_target-3",
+              "value": "p95 under 120ms",
+              "valid_from": "2025-12-09",
+              "valid_to": "2026-09-14",
+              "reason": "pci model complexity",
+              "trigger_event": "EVT-PCI"
+            },
+            {
+              "fact_id": "F-risk-engine-sla_target-4",
+              "value": "p95 under 50ms",
+              "valid_from": "2026-09-15",
+              "valid_to": null,
+              "reason": "september tightening",
+              "trigger_event": null
+            }
+          ]
+        },
+        {
+          "attribute": "rollback_owner",
+          "versions": [
+            {
+              "fact_id": "F-risk-engine-rollback_owner-1",
+              "value": "omar",
+              "valid_from": "2022-06-01",
+              "valid_to": "2025-04-06",
+              "reason": "risk founder",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-risk-engine-rollback_owner-2",
+              "value": "rishi",
+              "valid_from": "2025-04-07",
+              "valid_to": "2026-10-31",
+              "reason": "borrowed after the outage",
+              "trigger_event": "EVT-OUTAGE"
+            },
+            {
+              "fact_id": "F-risk-engine-rollback_owner-3",
+              "value": "meera",
+              "valid_from": "2026-11-01",
+              "valid_to": null,
+              "reason": "november support handoff",
+              "trigger_event": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "deploy-process",
+      "name": "deploy-process",
+      "group": "process",
+      "held_out": false,
+      "attributes": [
+        {
+          "attribute": "deploy_window",
+          "versions": [
+            {
+              "fact_id": "F-deploy-process-deploy_window-1",
+              "value": "Tuesday and Thursday 14:00-16:00 IST",
+              "valid_from": "2022-01-01",
+              "valid_to": "2023-05-31",
+              "reason": "two-slot train",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-deploy-process-deploy_window-2",
+              "value": "Thursday 11:00-13:00 IST",
+              "valid_from": "2023-06-01",
+              "valid_to": "2025-04-06",
+              "reason": "single cloud window",
+              "trigger_event": "EVT-CLOUD"
+            },
+            {
+              "fact_id": "F-deploy-process-deploy_window-3",
+              "value": "Friday 10:00-12:00 IST freeze otherwise",
+              "valid_from": "2025-04-07",
+              "valid_to": "2026-03-01",
+              "reason": "outage freeze rule",
+              "trigger_event": "EVT-OUTAGE"
+            },
+            {
+              "fact_id": "F-deploy-process-deploy_window-4",
+              "value": "Monday 09:00-11:00 IST",
+              "valid_from": "2026-03-02",
+              "valid_to": null,
+              "reason": "reorg single train",
+              "trigger_event": "EVT-REORG"
+            }
+          ]
+        },
+        {
+          "attribute": "approval_required",
+          "versions": [
+            {
+              "fact_id": "F-deploy-process-approval_required-1",
+              "value": "one peer",
+              "valid_from": "2022-01-01",
+              "valid_to": "2023-05-31",
+              "reason": "light process",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-deploy-process-approval_required-2",
+              "value": "Harbor eng manager",
+              "valid_from": "2023-06-01",
+              "valid_to": "2024-09-17",
+              "reason": "cloud change board",
+              "trigger_event": "EVT-CLOUD"
+            },
+            {
+              "fact_id": "F-deploy-process-approval_required-3",
+              "value": "Harbor eng manager plus sre",
+              "valid_from": "2024-09-18",
+              "valid_to": "2025-12-08",
+              "reason": "series B two-key",
+              "trigger_event": "EVT-SERIESB"
+            },
+            {
+              "fact_id": "F-deploy-process-approval_required-4",
+              "value": "single Harbor manager",
+              "valid_from": "2025-12-09",
+              "valid_to": "2026-05-31",
+              "reason": "pci simplified board",
+              "trigger_event": "EVT-PCI"
+            },
+            {
+              "fact_id": "F-deploy-process-approval_required-5",
+              "value": "Northbook chair shashank",
+              "valid_from": "2026-06-01",
+              "valid_to": null,
+              "reason": "finance chair added",
+              "trigger_event": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "oncall-rotation",
+      "name": "oncall-rotation",
+      "group": "process",
+      "held_out": true,
+      "attributes": [
+        {
+          "attribute": "rotation_length",
+          "versions": [
+            {
+              "fact_id": "F-oncall-rotation-rotation_length-1",
+              "value": "7 days",
+              "valid_from": "2022-01-01",
+              "valid_to": "2024-02-11",
+              "reason": "weekly rotation",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-oncall-rotation-rotation_length-2",
+              "value": "14 days",
+              "valid_from": "2024-02-12",
+              "valid_to": "2025-12-08",
+              "reason": "soc2 fatigue rule",
+              "trigger_event": "EVT-SOC2"
+            },
+            {
+              "fact_id": "F-oncall-rotation-rotation_length-3",
+              "value": "7 days",
+              "valid_from": "2025-12-09",
+              "valid_to": "2026-06-30",
+              "reason": "pci short rotation",
+              "trigger_event": "EVT-PCI"
+            },
+            {
+              "fact_id": "F-oncall-rotation-rotation_length-4",
+              "value": "5 days",
+              "valid_from": "2026-07-01",
+              "valid_to": null,
+              "reason": "weekday-only rotation",
+              "trigger_event": null
+            }
+          ]
+        },
+        {
+          "attribute": "escalation_channel",
+          "versions": [
+            {
+              "fact_id": "F-oncall-rotation-escalation_channel-1",
+              "value": "Nightbell primary",
+              "valid_from": "2022-01-01",
+              "valid_to": "2023-05-31",
+              "reason": "first pager",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-oncall-rotation-escalation_channel-2",
+              "value": "Nightbell then phone",
+              "valid_from": "2023-06-01",
+              "valid_to": "2024-09-17",
+              "reason": "cloud escalation ladder",
+              "trigger_event": "EVT-CLOUD"
+            },
+            {
+              "fact_id": "F-oncall-rotation-escalation_channel-3",
+              "value": "phone then Nightbell",
+              "valid_from": "2024-09-18",
+              "valid_to": "2025-04-06",
+              "reason": "series B voice first",
+              "trigger_event": "EVT-SERIESB"
+            },
+            {
+              "fact_id": "F-oncall-rotation-escalation_channel-4",
+              "value": "bridge line INC room",
+              "valid_from": "2025-04-07",
+              "valid_to": "2026-08-18",
+              "reason": "outage bridge",
+              "trigger_event": "EVT-OUTAGE"
+            },
+            {
+              "fact_id": "F-oncall-rotation-escalation_channel-5",
+              "value": "Nightbell primary then bridge",
+              "valid_from": "2026-08-19",
+              "valid_to": null,
+              "reason": "summer ladder rewrite",
+              "trigger_event": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "incident-severity",
+      "name": "incident-severity",
+      "group": "process",
+      "held_out": false,
+      "attributes": [
+        {
+          "attribute": "escalation_channel",
+          "versions": [
+            {
+              "fact_id": "F-incident-severity-escalation_channel-1",
+              "value": "#incidents",
+              "valid_from": "2022-01-01",
+              "valid_to": "2024-02-11",
+              "reason": "single channel",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-incident-severity-escalation_channel-2",
+              "value": "#incidents-sev1",
+              "valid_from": "2024-02-12",
+              "valid_to": "2025-04-06",
+              "reason": "soc2 severity split",
+              "trigger_event": "EVT-SOC2"
+            },
+            {
+              "fact_id": "F-incident-severity-escalation_channel-3",
+              "value": "#inc-0412-bridge",
+              "valid_from": "2025-04-07",
+              "valid_to": "2026-03-01",
+              "reason": "named outage bridge",
+              "trigger_event": "EVT-OUTAGE"
+            },
+            {
+              "fact_id": "F-incident-severity-escalation_channel-4",
+              "value": "#sev-pager",
+              "valid_from": "2026-03-02",
+              "valid_to": null,
+              "reason": "reorg severity pager",
+              "trigger_event": "EVT-REORG"
+            }
+          ]
+        },
+        {
+          "attribute": "approval_required",
+          "versions": [
+            {
+              "fact_id": "F-incident-severity-approval_required-1",
+              "value": "any oncall",
+              "valid_from": "2022-01-01",
+              "valid_to": "2025-04-06",
+              "reason": "open declaration",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-incident-severity-approval_required-2",
+              "value": "incident commander",
+              "valid_from": "2025-04-07",
+              "valid_to": "2026-09-30",
+              "reason": "outage declaration gate",
+              "trigger_event": "EVT-OUTAGE"
+            },
+            {
+              "fact_id": "F-incident-severity-approval_required-3",
+              "value": "Quill commander plus nisha",
+              "valid_from": "2026-10-01",
+              "valid_to": null,
+              "reason": "compliance co-sign",
+              "trigger_event": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "access-request",
+      "name": "access-request",
+      "group": "process",
+      "held_out": false,
+      "attributes": [
+        {
+          "attribute": "approval_required",
+          "versions": [
+            {
+              "fact_id": "F-access-request-approval_required-1",
+              "value": "manager",
+              "valid_from": "2022-01-01",
+              "valid_to": "2023-11-19",
+              "reason": "basic approval",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-access-request-approval_required-2",
+              "value": "manager plus data owner",
+              "valid_from": "2023-11-20",
+              "valid_to": "2025-04-06",
+              "reason": "split data paths",
+              "trigger_event": "EVT-SPLIT"
+            },
+            {
+              "fact_id": "F-access-request-approval_required-3",
+              "value": "Lumen anika",
+              "valid_from": "2025-04-07",
+              "valid_to": "2026-01-31",
+              "reason": "outage lockdown",
+              "trigger_event": "EVT-OUTAGE"
+            },
+            {
+              "fact_id": "F-access-request-approval_required-4",
+              "value": "manager plus anika",
+              "valid_from": "2026-02-01",
+              "valid_to": null,
+              "reason": "lockdown eased",
+              "trigger_event": null
+            }
+          ]
+        },
+        {
+          "attribute": "primary_tool",
+          "versions": [
+            {
+              "fact_id": "F-access-request-primary_tool-1",
+              "value": "Ticketlane",
+              "valid_from": "2022-01-01",
+              "valid_to": "2024-09-17",
+              "reason": "homegrown desk",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-access-request-primary_tool-2",
+              "value": "Grantwell",
+              "valid_from": "2024-09-18",
+              "valid_to": "2026-04-30",
+              "reason": "series B access suite",
+              "trigger_event": "EVT-SERIESB"
+            },
+            {
+              "fact_id": "F-access-request-primary_tool-3",
+              "value": "Grantwell plus Keynest",
+              "valid_from": "2026-05-01",
+              "valid_to": null,
+              "reason": "password tie-in",
+              "trigger_event": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "expense-reimbursement",
+      "name": "expense-reimbursement",
+      "group": "policy",
+      "held_out": false,
+      "attributes": [
+        {
+          "attribute": "approval_required",
+          "versions": [
+            {
+              "fact_id": "F-expense-reimbursement-approval_required-1",
+              "value": "manager",
+              "valid_from": "2022-01-01",
+              "valid_to": "2022-08-31",
+              "reason": "startup rule",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-expense-reimbursement-approval_required-2",
+              "value": "manager under 5000 else tara",
+              "valid_from": "2022-09-01",
+              "valid_to": "2024-09-17",
+              "reason": "first spend cap",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-expense-reimbursement-approval_required-3",
+              "value": "shashank",
+              "valid_from": "2024-09-18",
+              "valid_to": "2025-12-08",
+              "reason": "series B finance only",
+              "trigger_event": "EVT-SERIESB"
+            },
+            {
+              "fact_id": "F-expense-reimbursement-approval_required-4",
+              "value": "manager under 2000",
+              "valid_from": "2025-12-09",
+              "valid_to": "2026-06-30",
+              "reason": "pci small-spend cap",
+              "trigger_event": "EVT-PCI"
+            },
+            {
+              "fact_id": "F-expense-reimbursement-approval_required-5",
+              "value": "manager under 8000 else shashank",
+              "valid_from": "2026-07-01",
+              "valid_to": null,
+              "reason": "raised cap",
+              "trigger_event": null
+            }
+          ]
+        },
+        {
+          "attribute": "retention_period",
+          "versions": [
+            {
+              "fact_id": "F-expense-reimbursement-retention_period-1",
+              "value": "3 years",
+              "valid_from": "2022-01-01",
+              "valid_to": "2024-02-11",
+              "reason": "early receipt rule",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-expense-reimbursement-retention_period-2",
+              "value": "7 years",
+              "valid_from": "2024-02-12",
+              "valid_to": "2025-12-08",
+              "reason": "soc2 receipt hold",
+              "trigger_event": "EVT-SOC2"
+            },
+            {
+              "fact_id": "F-expense-reimbursement-retention_period-3",
+              "value": "5 years",
+              "valid_from": "2025-12-09",
+              "valid_to": "2026-11-15",
+              "reason": "pci shortened receipts",
+              "trigger_event": "EVT-PCI"
+            },
+            {
+              "fact_id": "F-expense-reimbursement-retention_period-4",
+              "value": "7 years",
+              "valid_from": "2026-11-16",
+              "valid_to": null,
+              "reason": "audit asked for 7 again",
+              "trigger_event": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "code-review-policy",
+      "name": "code-review-policy",
+      "group": "policy",
+      "held_out": true,
+      "attributes": [
+        {
+          "attribute": "approval_required",
+          "versions": [
+            {
+              "fact_id": "F-code-review-policy-approval_required-1",
+              "value": "1 reviewer",
+              "valid_from": "2022-01-01",
+              "valid_to": "2023-05-31",
+              "reason": "small team rule",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-code-review-policy-approval_required-2",
+              "value": "2 reviewers",
+              "valid_from": "2023-06-01",
+              "valid_to": "2025-04-06",
+              "reason": "cloud critical paths",
+              "trigger_event": "EVT-CLOUD"
+            },
+            {
+              "fact_id": "F-code-review-policy-approval_required-3",
+              "value": "1 reviewer",
+              "valid_from": "2025-04-07",
+              "valid_to": "2026-03-01",
+              "reason": "outage hotfix exception",
+              "trigger_event": "EVT-OUTAGE"
+            },
+            {
+              "fact_id": "F-code-review-policy-approval_required-4",
+              "value": "2 reviewers on main, 1 on hotfix",
+              "valid_from": "2026-03-02",
+              "valid_to": null,
+              "reason": "reorg split rule",
+              "trigger_event": "EVT-REORG"
+            }
+          ]
+        },
+        {
+          "attribute": "primary_tool",
+          "versions": [
+            {
+              "fact_id": "F-code-review-policy-primary_tool-1",
+              "value": "Diffmark",
+              "valid_from": "2022-01-01",
+              "valid_to": "2023-12-31",
+              "reason": "first review app",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-code-review-policy-primary_tool-2",
+              "value": "Reviewlane",
+              "valid_from": "2024-01-01",
+              "valid_to": "2024-09-17",
+              "reason": "january tool move",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-code-review-policy-primary_tool-3",
+              "value": "Reviewlane plus Diffmark",
+              "valid_from": "2024-09-18",
+              "valid_to": "2025-12-08",
+              "reason": "series B dual tool",
+              "trigger_event": "EVT-SERIESB"
+            },
+            {
+              "fact_id": "F-code-review-policy-primary_tool-4",
+              "value": "Reviewlane",
+              "valid_from": "2025-12-09",
+              "valid_to": "2026-08-31",
+              "reason": "pci single tool",
+              "trigger_event": "EVT-PCI"
+            },
+            {
+              "fact_id": "F-code-review-policy-primary_tool-5",
+              "value": "Shipkite checks",
+              "valid_from": "2026-09-01",
+              "valid_to": null,
+              "reason": "deploy bot reviews",
+              "trigger_event": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "corp-vpn",
+      "name": "corp-vpn",
+      "group": "policy",
+      "held_out": false,
+      "attributes": [
+        {
+          "attribute": "primary_tool",
+          "versions": [
+            {
+              "fact_id": "F-corp-vpn-primary_tool-1",
+              "value": "Wirebay",
+              "valid_from": "2022-01-01",
+              "valid_to": "2023-06-30",
+              "reason": "office vpn",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-corp-vpn-primary_tool-2",
+              "value": "Tunnelgate",
+              "valid_from": "2023-07-01",
+              "valid_to": "2025-04-06",
+              "reason": "delayed post-migration client",
+              "trigger_event": "EVT-CLOUD"
+            },
+            {
+              "fact_id": "F-corp-vpn-primary_tool-3",
+              "value": "Tunnelgate split tunnel",
+              "valid_from": "2025-04-07",
+              "valid_to": "2026-05-19",
+              "reason": "outage remote access",
+              "trigger_event": "EVT-OUTAGE"
+            },
+            {
+              "fact_id": "F-corp-vpn-primary_tool-4",
+              "value": "Tunnelgate full tunnel",
+              "valid_from": "2026-05-20",
+              "valid_to": null,
+              "reason": "may lockdown",
+              "trigger_event": null
+            }
+          ]
+        },
+        {
+          "attribute": "approval_required",
+          "versions": [
+            {
+              "fact_id": "F-corp-vpn-approval_required-1",
+              "value": "kabir",
+              "valid_from": "2022-01-01",
+              "valid_to": "2024-02-11",
+              "reason": "it issued profiles",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-corp-vpn-approval_required-2",
+              "value": "Lumen anika",
+              "valid_from": "2024-02-12",
+              "valid_to": "2026-01-11",
+              "reason": "soc2 vpn owner",
+              "trigger_event": "EVT-SOC2"
+            },
+            {
+              "fact_id": "F-corp-vpn-approval_required-3",
+              "value": "Lumen anika plus kabir",
+              "valid_from": "2026-01-12",
+              "valid_to": null,
+              "reason": "dual vpn control",
+              "trigger_event": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "password-manager",
+      "name": "password-manager",
+      "group": "policy",
+      "held_out": false,
+      "attributes": [
+        {
+          "attribute": "primary_tool",
+          "versions": [
+            {
+              "fact_id": "F-password-manager-primary_tool-1",
+              "value": "Lockbox",
+              "valid_from": "2022-01-01",
+              "valid_to": "2024-02-11",
+              "reason": "shared vault",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-password-manager-primary_tool-2",
+              "value": "Keynest",
+              "valid_from": "2024-02-12",
+              "valid_to": "2025-12-08",
+              "reason": "soc2 password vault",
+              "trigger_event": "EVT-SOC2"
+            },
+            {
+              "fact_id": "F-password-manager-primary_tool-3",
+              "value": "Lockbox",
+              "valid_from": "2025-12-09",
+              "valid_to": "2026-04-07",
+              "reason": "pci fallback vault",
+              "trigger_event": "EVT-PCI"
+            },
+            {
+              "fact_id": "F-password-manager-primary_tool-4",
+              "value": "Keynest",
+              "valid_from": "2026-04-08",
+              "valid_to": null,
+              "reason": "returned to keynest",
+              "trigger_event": null
+            }
+          ]
+        },
+        {
+          "attribute": "retention_period",
+          "versions": [
+            {
+              "fact_id": "F-password-manager-retention_period-1",
+              "value": "90 days",
+              "valid_from": "2022-01-01",
+              "valid_to": "2024-09-17",
+              "reason": "short vault history",
+              "trigger_event": null
+            },
+            {
+              "fact_id": "F-password-manager-retention_period-2",
+              "value": "1 year",
+              "valid_from": "2024-09-18",
+              "valid_to": "2026-10-01",
+              "reason": "series B vault history",
+              "trigger_event": "EVT-SERIESB"
+            },
+            {
+              "fact_id": "F-password-manager-retention_period-3",
+              "value": "2 years",
+              "valid_from": "2026-10-02",
+              "valid_to": null,
+              "reason": "longer secret history",
+              "trigger_event": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+"use client";
+
+import { useState } from "react";
+
+const EXAMPLES = [
+  "What is Docker?",
+  "What is the deploy window for payments-api now?",
+  "What was the deploy window for payouts-api on 1 May 2026?",
+  "How did we handle the payments outage INC-0412?",
+  "How did we handle the cloud migration for corp-vpn?",
+  "What is the deploy window for payments-api and payouts-api now?",
+];
+
+type Flag = { doc_id: string; value: string; edited: string; reason: string; title: string | null };
+type Payload = {
+  text: string;
+  skipped: boolean;
+  mode: string;
+  answer: string;
+  chosen_doc_id: string | null;
+  chosen_source: string | null;
+  chosen_edited: string | null;
+  chosen_title: string | null;
+  flagged_older: Flag[];
+};
+
+export default function HomePage() {
+  const [question, setQuestion] = useState(EXAMPLES[1]);
+  const [result, setResult] = useState<Payload | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function ask(next = question) {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question: next }),
+      });
+      if (!response.ok) throw new Error(`Request failed (${response.status})`);
+      setResult((await response.json()) as Payload);
+    } catch (err) {
+      setResult(null);
+      setError(err instanceof Error ? err.message : "Request failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="page">
+      <div className="mark">
+        <span>Kestrel Pay</span>
+        <span>Reference date 30 Nov 2026</span>
+      </div>
+      <h1>Which page should we follow?</h1>
+      <p className="lede">
+        Runbooks, onboarding pages, and Slack decisions contradict each other. A company question retrieves the named service. A current question uses the latest substantive decision. A formatting pass does not replace that decision, and the older page is named beside the answer.
+      </p>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void ask();
+        }}
+      >
+        <textarea
+          value={question}
+          onChange={(event) => setQuestion(event.target.value)}
+          aria-label="Question"
+        />
+        <div className="row">
+          <span className="lede">General questions such as “What is Docker?” do not search the wiki.</span>
+          <button className="ask" type="submit" disabled={busy}>
+            {busy ? "Looking…" : "Ask"}
+          </button>
+        </div>
+      </form>
+      <div className="examples">
+        {EXAMPLES.map((example) => (
+          <button
+            key={example}
+            type="button"
+            onClick={() => {
+              setQuestion(example);
+              void ask(example);
+            }}
+          >
+            {example}
+          </button>
+        ))}
+      </div>
+      {error ? <p className="lede">{error}</p> : null}
+      {result ? (
+        <section className="result">
+          <p>{result.text}</p>
+          {result.chosen_doc_id ? (
+            <div className="meta chosen">
+              <strong>Follow this.</strong> {result.chosen_title} · {result.chosen_doc_id} · {result.chosen_source} · edited {result.chosen_edited}
+            </div>
+          ) : null}
+          {result.flagged_older.map((item) => (
+            <div className="flag" key={`${item.doc_id}-${item.edited}`}>
+              <strong>Do not follow.</strong> {item.title} · {item.doc_id} · edited {item.edited}. It still says {item.value}. {item.reason}.
+            </div>
+          ))}
+        </section>
+      ) : null}
+      <p className="foot">Fictional company. The corpus is the Kestrel Pay wiki, Slack, postmortem, and meeting-note set.</p>
+    </main>
+  );
+}
