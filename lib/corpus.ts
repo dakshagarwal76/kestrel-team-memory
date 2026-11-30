@@ -29,10 +29,11 @@ export function routePolicy(answer: MemoryAnswer, model: string | null) {
     ambiguous: "More than one system was named, so nothing was retrieved.",
     invalid_date: "The date is not a real calendar day, so nothing was retrieved.",
   };
+  const retrieve = !answer.skipped && answer.mode !== "ambiguous" && answer.mode !== "invalid_date";
   return {
     name: names[answer.mode] ?? answer.mode,
-    mode: answer.skipped ? "timeless" : answer.mode,
-    retrieve: !answer.skipped && answer.mode !== "ambiguous" && answer.mode !== "invalid_date",
+    mode: retrieve ? answer.mode : "-",
+    retrieve,
     summary: summaries[answer.mode] ?? answer.note,
     entity: answer.entity_id,
     attribute: answer.attribute,
