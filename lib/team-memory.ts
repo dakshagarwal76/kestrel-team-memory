@@ -113,6 +113,7 @@ export type Doc = {
 };
 
 export type FlaggedDoc = { doc_id: string; value: string; edited: string; reason: string };
+export type FollowedDoc = { attribute: string; value: string; doc_id: string; source: string; edited: string };
 
 export type MemoryAnswer = {
   question: string;
@@ -126,6 +127,7 @@ export type MemoryAnswer = {
   chosen_edited: string | null;
   chosen_source: string | null;
   flagged_older: FlaggedDoc[];
+  followed: FollowedDoc[];
   retrieval_count: number;
   note: string;
   text: string;
@@ -230,11 +232,17 @@ function answerText(answer: Omit<MemoryAnswer, "text">): string {
   const attribute = ATTR_TO_PHRASE[answer.attribute ?? ""] ?? answer.attribute ?? "note";
   const lines: string[] = [];
   if (answer.note) lines.push(answer.note);
-  lines.push(
-    answer.mode === "timeless"
-      ? `The ${attribute} for ${answer.entity_id} is ${answer.answer} (${answer.chosen_doc_id}, ${answer.chosen_source}, edited ${answer.chosen_edited}).`
-      : `As of ${answer.as_of || "now"}, the ${attribute} for ${answer.entity_id} is ${answer.answer} (${answer.chosen_doc_id}, ${answer.chosen_source}, edited ${answer.chosen_edited}).`,
-  );
+  const parts = answer.followed.length
+    ? answer.followed
+    : [{ attribute: answer.attribute ?? "", value: answer.answer, doc_id: answer.chosen_doc_id ?? "", source: answer.chosen_source ?? "", edited: answer.chosen_edited ?? "" }];
+  for (const part of parts) {
+    const phrase = ATTR_TO_PHRASE[part.attribute] ?? (part.attribute || attribute);
+    lines.push(
+      answer.mode === "timeless"
+        ? `The ${phrase} for ${answer.entity_id} is ${part.value} (${part.doc_id}, ${part.source}, edited ${part.edited}).`
+        : `As of ${answer.as_of || "now"}, the ${phrase} for ${answer.entity_id} is ${part.value} (${part.doc_id}, ${part.source}, edited ${part.edited}).`,
+    );
+  }
   for (const item of answer.flagged_older) {
     if (item.edited > (answer.chosen_edited || "")) {
       lines.push(`Flagged ${item.doc_id} edited ${item.edited}: ${item.reason}; it still says ${item.value}.`);
@@ -247,8 +255,9 @@ function answerText(answer: Omit<MemoryAnswer, "text">): string {
   return lines.join(" ");
 }
 
-function finish(answer: Omit<MemoryAnswer, "text">): MemoryAnswer {
-  return { ...answer, text: answerText(answer) };
+function finish(answer: Omit<MemoryAnswer, "text" | "followed"> & { followed?: FollowedDoc[] }): MemoryAnswer {
+  const full = { followed: [] as FollowedDoc[], ...answer };
+  return { ...full, text: answerText(full) };
 }
 
 function rank(claim: Claim, asOf: string): [string, number, number, string] {
@@ -429,9 +438,9 @@ export class TeamMemory {
 
   ask(question: string): MemoryAnswer {
     const scope = scopeFor(question, this.reference, this.events);
-    if (scope.mode === "skip") return finish({ question, skipped: true, mode: "skip", answer: "", entity_id: null, attribute: null, as_of: null, chosen_doc_id: null, chosen_edited: null, chosen_source: null, flagged_older: [], retrieval_count: 0, note: "" });
+    if (scope.mode === "skip") return finish({ question, skipped: true, mode: "skip", answer: "", entity_id: null, attribute: null, as_of: null, chosen_doc_id: null, chosen_edited: null, chosen_source: null, flagged_older: [], followed: [], retrieval_count: 0, note: "" });
     if (scope.mode === "ambiguous" || scope.mode === "invalid_date") {
-      return finish({ question, skipped: false, mode: scope.mode, answer: "", entity_id: null, attribute: null, as_of: null, chosen_doc_id: null, chosen_edited: null, chosen_source: null, flagged_older: [], retrieval_count: 0, note: scope.note });
+      return finish({ question, skipped: false, mode: scope.mode, answer: "", entity_id: null, attribute: null, as_of: null, chosen_doc_id: null, chosen_edited: null, chosen_source: null, flagged_older: [], followed: [], retrieval_count: 0, note: scope.note });
     }
     if (scope.mode === "event") return this.answerEvent(question, scope);
     const pool = this.claims.filter((claim) => claim.entity_id === scope.entity_id && (scope.attribute === null || claim.attribute === scope.attribute) && knownOn(claim, scope.as_of));
@@ -443,7 +452,7 @@ export class TeamMemory {
   }
 
   private empty(question: string, scope: Scope): MemoryAnswer {
-    return finish({ question, skipped: false, mode: scope.mode, answer: "", entity_id: scope.entity_id, attribute: scope.attribute, as_of: scope.as_of, chosen_doc_id: null, chosen_edited: null, chosen_source: null, flagged_older: [], retrieval_count: 0, note: this.whyEmpty(scope) });
+    return finish({ question, skipped: false, mode: scope.mode, answer: "", entity_id: scope.entity_id, attribute: scope.attribute, as_of: scope.as_of, chosen_doc_id: null, chosen_edited: null, chosen_source: null, flagged_older: [], followed: [], retrieval_count: 0, note: this.whyEmpty(scope) });
   }
 
   private whyEmpty(scope: Scope): string {
@@ -468,12 +477,36 @@ export class TeamMemory {
     return finish({
       question, skipped: false, mode: scope.mode, answer: winner.value, entity_id: winner.entity_id, attribute: winner.attribute, as_of: scope.as_of,
       chosen_doc_id: winner.doc_id, chosen_edited: knownOn(winner, scope.as_of) ?? winner.edited, chosen_source: winner.source_type,
-      flagged_older: flagConflicts(winner, pool, this.docsById, scope.as_of), retrieval_count: pool.length, note: scope.note,
+      flagged_older: flagConflicts(winner, pool, this.docsById, scope.as_of), followed: [], retrieval_count: pool.length, note: scope.note,
     });
   }
 
   private answerNewest(question: string, scope: Scope, pool: Claim[]): MemoryAnswer {
-    return this.answerValue(question, scope, pool);
+    if (scope.mode !== "timeless") return this.answerValue(question, scope, pool);
+    const attributes = [...new Set(pool.map((claim) => claim.attribute))].sort();
+    const followed: FollowedDoc[] = [];
+    const flagged: FlaggedDoc[] = [];
+    for (const attribute of attributes) {
+      const slice = pool.filter((claim) => claim.attribute === attribute);
+      const substantive = slice.filter((claim) => !claim.cosmetic);
+      const contenders = substantive.length ? substantive : slice;
+      if (!contenders.length) continue;
+      const winner = contenders.reduce((best, claim) => (better(rank(claim, scope.as_of), rank(best, scope.as_of)) ? claim : best));
+      followed.push({
+        attribute: winner.attribute,
+        value: winner.value,
+        doc_id: winner.doc_id,
+        source: winner.source_type,
+        edited: knownOn(winner, scope.as_of) ?? winner.edited,
+      });
+      flagged.push(...flagConflicts(winner, slice, this.docsById, scope.as_of));
+    }
+    if (!followed.length) return this.empty(question, scope);
+    return finish({
+      question, skipped: false, mode: scope.mode, answer: followed.map((part) => part.value).join("; "), entity_id: scope.entity_id, attribute: null, as_of: scope.as_of,
+      chosen_doc_id: followed[0].doc_id, chosen_edited: followed[0].edited, chosen_source: followed[0].source,
+      flagged_older: flagged, followed, retrieval_count: pool.length, note: scope.note,
+    });
   }
 
   private answerEvent(question: string, scope: Scope): MemoryAnswer {

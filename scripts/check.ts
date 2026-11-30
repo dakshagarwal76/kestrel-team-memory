@@ -59,9 +59,25 @@ if (undated.skipped || undated.mode !== "current" || undated.answer !== "Monday 
   console.error("an undated rule question was not current", undated.mode, undated.answer, undated.skipped);
   process.exit(1);
 }
+const deploy = memory.ask("What is the deploy window for payments-api?");
+const sla = memory.ask("What is the SLA target for payments-api?");
 const timeless = memory.ask("What is payments-api?");
-if (timeless.skipped || timeless.mode !== "timeless" || !timeless.answer) {
-  console.error("a company question with no rule was not timeless", timeless.mode, timeless.answer, timeless.skipped);
+const timelessCoversBoth = timeless.followed.length === 2
+  && timeless.followed.some((part) => part.value === deploy.answer && part.doc_id === deploy.chosen_doc_id)
+  && timeless.followed.some((part) => part.value === sla.answer && part.doc_id === sla.chosen_doc_id);
+if (timeless.skipped || timeless.mode !== "timeless" || timeless.attribute !== null || !timelessCoversBoth) {
+  console.error("a company question with no rule did not return each current rule", timeless.mode, timeless.attribute, timeless.followed);
+  process.exit(1);
+}
+const tool = memory.ask("What is the primary tool for password-manager?");
+const retention = memory.ask("What is the retention period for password-manager?");
+const aboutPasswords = memory.ask("What is password-manager?");
+const passwordCoversBoth = aboutPasswords.mode === "timeless"
+  && !aboutPasswords.skipped
+  && aboutPasswords.followed.some((part) => part.value === tool.answer && part.doc_id === tool.chosen_doc_id)
+  && aboutPasswords.followed.some((part) => part.value === retention.answer && part.doc_id === retention.chosen_doc_id);
+if (!passwordCoversBoth) {
+  console.error("password-manager timeless answer did not match its two current pages", aboutPasswords.followed);
   process.exit(1);
 }
 const namedPassword = memory.ask("What is the primary tool for password-manager?");

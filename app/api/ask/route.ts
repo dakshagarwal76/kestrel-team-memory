@@ -19,6 +19,7 @@ export async function POST(request: Request) {
   return NextResponse.json({
     ...answer,
     chosen_title: memory.titleFor(answer.chosen_doc_id),
+    followed: answer.followed.map((part) => ({ ...part, title: memory.titleFor(part.doc_id) })),
     flagged_older: answer.flagged_older.map((item) => ({
       ...item,
       title: memory.titleFor(item.doc_id),

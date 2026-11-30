@@ -15,6 +15,7 @@ const EXAMPLES = [
 ];
 
 type Flag = { doc_id: string; value: string; edited: string; reason: string; title: string | null };
+type Followed = { doc_id: string; value: string; edited: string; source: string; title: string | null; attribute: string };
 type Policy = {
   name: string;
   mode: string;
@@ -36,6 +37,7 @@ type Payload = {
   chosen_source: string | null;
   chosen_edited: string | null;
   chosen_title: string | null;
+  followed?: Followed[];
   flagged_older: Flag[];
   policy?: Policy;
 };
@@ -140,11 +142,16 @@ export default function HomePage() {
             </dl>
           ) : null}
           <p>{result.text}</p>
-          {result.chosen_doc_id ? (
-            <div className="meta chosen">
-              <strong>Follow this.</strong> {result.chosen_title} · {result.chosen_doc_id} · {result.chosen_source} · edited {result.chosen_edited}
+          {(result.followed?.length
+            ? result.followed
+            : result.chosen_doc_id
+              ? [{ doc_id: result.chosen_doc_id, title: result.chosen_title, source: result.chosen_source, edited: result.chosen_edited, value: result.answer, attribute: "" }]
+              : []
+          ).map((item) => (
+            <div className="meta chosen" key={item.doc_id}>
+              <strong>Follow this.</strong> {item.title} · {item.doc_id} · {item.source} · edited {item.edited}
             </div>
-          ) : null}
+          ))}
           {result.flagged_older.map((item) => (
             <div className="flag" key={`${item.doc_id}-${item.edited}`}>
               <strong>Do not follow.</strong> {item.title} · {item.doc_id} · edited {item.edited}. It still says {item.value}. {item.reason}.
