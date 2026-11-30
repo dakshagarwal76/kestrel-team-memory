@@ -50,6 +50,7 @@ export function Channel() {
         setNotice("Saved in #decisions. Name one system and one rule if this should change the current value.");
       }
       await refresh();
+      window.dispatchEvent(new Event("kestrel-inbox"));
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not post");
     } finally {

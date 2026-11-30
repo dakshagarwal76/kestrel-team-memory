@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Board } from "@/components/board";
 import { Channel } from "@/components/channel";
 
 const EXAMPLES = [
@@ -69,9 +70,12 @@ export default function HomePage() {
         <span>Reference date 30 Nov 2026</span>
       </div>
       <h1>Which page should we follow?</h1>
-      <p className="lede">
-        Runbooks, onboarding pages, and Slack decisions contradict each other. A company question retrieves the named service. A current question uses the latest substantive decision. A formatting pass does not replace that decision, and the older page is named beside the answer.
-      </p>
+      <ol className="steps">
+        <li>Read a current rule in the list, or ask about one system.</li>
+        <li>To change a rule, post it in #decisions. Name the system and the rule.</li>
+        <li>Leave documents.jsonl alone. It is the old pages the questions search.</li>
+      </ol>
+      <Board />
       <form
         onSubmit={(event) => {
           event.preventDefault();

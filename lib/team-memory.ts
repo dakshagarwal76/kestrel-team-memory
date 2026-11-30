@@ -27,6 +27,10 @@ const ATTR_TO_PHRASE: Record<string, string> = {
   sla_target: "SLA target",
 };
 
+export function phraseFor(attribute: string): string {
+  return ATTR_TO_PHRASE[attribute] ?? attribute.replaceAll("_", " ");
+}
+
 const ALIASES: [string, string][] = [
   ["payments-api", "payments-api"],
   ["payments api", "payments-api"],
