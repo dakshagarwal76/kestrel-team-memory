@@ -395,7 +395,7 @@ function scopeFor(question: string, reference: string, events: Map<string, Event
   let mode = explicit && parsed.as_of !== reference ? "historical" : "current";
   let day = parsed.as_of;
   if (!explicit) {
-    mode = currentCue ? "current" : "timeless";
+    mode = attribute || currentCue ? "current" : "timeless";
     day = reference;
   }
   return { mode, entity_id: entityId, attribute, as_of: day, event_id: eventId, note: parsed.note };

@@ -71,7 +71,7 @@ export default function HomePage() {
       <SiteMark />
       <h1>Which page should we follow?</h1>
       <p className="lede">
-        Ask about one system. A date uses the page that was true then. No date still reads the documents. “Now” uses the latest substantive page.
+        Ask about one system. A date uses the page that was true then. With no date, the latest substantive page is the current rule.
       </p>
       <form
         onSubmit={(event) => {

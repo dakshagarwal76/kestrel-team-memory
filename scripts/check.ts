@@ -54,9 +54,14 @@ if (shifted.answer !== "Friday 10:00-12:00 IST" || shifted.chosen_doc_id !== "D-
 }
 
 const memory = TeamMemory.fromDir(dataDir);
-const timeless = memory.ask("What is the deploy window for payments-api?");
-if (timeless.skipped || timeless.mode !== "timeless" || timeless.answer !== "Monday 09:00-11:00 IST") {
-  console.error("timeless company question did not retrieve", timeless.mode, timeless.answer, timeless.skipped);
+const undated = memory.ask("What is the deploy window for payments-api?");
+if (undated.skipped || undated.mode !== "current" || undated.answer !== "Monday 09:00-11:00 IST") {
+  console.error("an undated rule question was not current", undated.mode, undated.answer, undated.skipped);
+  process.exit(1);
+}
+const timeless = memory.ask("What is payments-api?");
+if (timeless.skipped || timeless.mode !== "timeless" || !timeless.answer) {
+  console.error("a company question with no rule was not timeless", timeless.mode, timeless.answer, timeless.skipped);
   process.exit(1);
 }
 const stillCurrent = memory.ask("What is the deploy window for payments-api now?");
