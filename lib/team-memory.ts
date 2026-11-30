@@ -256,6 +256,18 @@ function answerText(answer: Omit<MemoryAnswer, "text">): string {
   return lines.join(" ");
 }
 
+function definitionPattern(entityId: string): RegExp {
+  return new RegExp(`(?:^|[.]\\s)${escapeReg(entityId)} is .+?\\.`);
+}
+
+function definitionSentences(text: string, entityId: string): string {
+  const found = text.match(definitionPattern(entityId));
+  if (!found || found.index === undefined) return "";
+  const body = found[0].replace(/^\.\s*/, "");
+  const rest = text.slice(found.index + found[0].length).match(/^(?:\s*[^.]+?\.){0,2}/);
+  return `${body}${rest?.[0] ?? ""}`.replace(/\s+/g, " ").trim();
+}
+
 function finish(answer: Omit<MemoryAnswer, "text" | "followed"> & { followed?: FollowedDoc[] }): MemoryAnswer {
   const full = { followed: [] as FollowedDoc[], ...answer };
   return { ...full, text: answerText(full) };
@@ -488,13 +500,24 @@ export class TeamMemory {
     if (!scope.entity_id || !attributes.length) return this.empty(question, scope);
     const phrases = attributes.map((attribute) => ATTR_TO_PHRASE[attribute] ?? attribute.replaceAll("_", " "));
     const recorded = phrases.length === 1 ? `the ${phrases[0]}` : `${phrases.slice(0, -1).map((phrase) => `the ${phrase}`).join(", ")} and the ${phrases[phrases.length - 1]}`;
+    const doc = this.definitionDoc(scope.entity_id);
+    const described = doc ? definitionSentences(doc.text, scope.entity_id) : "";
+    const answer = described
+      ? `${described} The pages also record ${recorded}.`
+      : `The ${scope.entity_id} pages do not say what ${scope.entity_id} is. They record ${recorded}.`;
     return finish({
-      question, skipped: false, mode: scope.mode,
-      answer: `The ${scope.entity_id} pages do not say what ${scope.entity_id} is. They record ${recorded}.`,
+      question, skipped: false, mode: scope.mode, answer,
       entity_id: scope.entity_id, attribute: null, as_of: scope.as_of,
-      chosen_doc_id: null, chosen_edited: null, chosen_source: null,
+      chosen_doc_id: doc?.doc_id ?? null, chosen_edited: doc ? doc.last_edited_date.slice(0, 10) : null, chosen_source: doc?.source_type ?? null,
       flagged_older: [], followed: [], retrieval_count: pool.length, note: scope.note,
     });
+  }
+
+  private definitionDoc(entityId: string): Doc | null {
+    const pattern = definitionPattern(entityId);
+    const docs = [...this.docsById.values()].filter((doc) => doc.entity_id === entityId && doc.created_date.slice(0, 10) <= this.reference && pattern.test(doc.text));
+    if (!docs.length) return null;
+    return docs.reduce((best, doc) => (doc.last_edited_date > best.last_edited_date ? doc : best));
   }
 
   private answerEvent(question: string, scope: Scope): MemoryAnswer {

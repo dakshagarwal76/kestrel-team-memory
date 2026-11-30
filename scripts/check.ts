@@ -59,26 +59,31 @@ if (undated.skipped || undated.mode !== "current" || undated.answer !== "Monday 
   console.error("an undated rule question was not current", undated.mode, undated.answer, undated.skipped);
   process.exit(1);
 }
+const docs = readFileSync(path.join(dataDir, "documents.jsonl"), "utf8").split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line) as { doc_id: string; entity_id: string; title: string; text: string });
 const deploy = memory.ask("What is the deploy window for payments-api?");
 const sla = memory.ask("What is the SLA target for payments-api?");
+const paymentsDefinition = docs.find((doc) => doc.entity_id === "payments-api" && doc.title === "what payments-api is");
 const timeless = memory.ask("What is payments-api?");
 if (
-  timeless.skipped || timeless.mode !== "timeless" || timeless.attribute !== null || timeless.retrieval_count < 1 || timeless.followed.length || timeless.chosen_doc_id ||
+  !paymentsDefinition || timeless.skipped || timeless.mode !== "timeless" || timeless.attribute !== null || timeless.retrieval_count < 1 ||
+  timeless.chosen_doc_id !== paymentsDefinition.doc_id || !timeless.text.includes("payments-api is ") ||
   timeless.text.includes(deploy.answer) || timeless.text.includes(sla.answer) ||
   !/deploy window/i.test(timeless.text) || !/SLA target/i.test(timeless.text)
 ) {
-  console.error("a company question with no rule stated rule values", timeless.mode, timeless.text);
+  console.error("a company question with no rule did not use the definition page", timeless.mode, timeless.chosen_doc_id, timeless.text);
   process.exit(1);
 }
 const tool = memory.ask("What is the primary tool for password-manager?");
 const retention = memory.ask("What is the retention period for password-manager?");
+const passwordDefinition = docs.find((doc) => doc.entity_id === "password-manager" && doc.title === "what password-manager is");
 const aboutPasswords = memory.ask("What is password-manager?");
 if (
-  aboutPasswords.mode !== "timeless" || aboutPasswords.skipped || aboutPasswords.retrieval_count < 1 ||
+  !passwordDefinition || aboutPasswords.mode !== "timeless" || aboutPasswords.skipped || aboutPasswords.chosen_doc_id !== passwordDefinition.doc_id ||
+  !aboutPasswords.text.includes("password-manager is ") ||
   aboutPasswords.text.includes(tool.answer) || aboutPasswords.text.includes(retention.answer) ||
   !/primary tool/i.test(aboutPasswords.text) || !/retention period/i.test(aboutPasswords.text)
 ) {
-  console.error("password-manager timeless answer stated rule values", aboutPasswords.text);
+  console.error("password-manager timeless answer did not use the definition page", aboutPasswords.text);
   process.exit(1);
 }
 const namedPassword = memory.ask("What is the primary tool for password-manager?");

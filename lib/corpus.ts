@@ -22,7 +22,7 @@ export function routePolicy(answer: MemoryAnswer, model: string | null) {
   };
   const summaries: Record<string, string> = {
     skip: "General question. The router skipped the wiki and sent the question to the model.",
-    timeless: "Company question that does not name a rule or a date. The pages are retrieved. They record rules, and this question did not ask for one.",
+    timeless: "Company question that does not name a rule or a date. The definition page is retrieved, and the rule names are listed beside it.",
     current: "Company question about the current rule. Latest substantive decision wins. A formatting pass does not.",
     historical: "Dated question. The latest substantive decision that already existed on the as-of date wins.",
     event: "The question names a company event. Search the notes around that date.",
