@@ -229,6 +229,7 @@ function claimsFromDoc(doc: Doc): Claim[] {
 function answerText(answer: Omit<MemoryAnswer, "text">): string {
   if (answer.skipped) return "Skipped retrieval. This is not a Kestrel Pay question.";
   if (!answer.answer) return answer.note || "No matching Kestrel Pay record.";
+  if (answer.mode === "timeless" && answer.attribute === null && answer.followed.length === 0) return answer.answer;
   const attribute = ATTR_TO_PHRASE[answer.attribute ?? ""] ?? answer.attribute ?? "note";
   const lines: string[] = [];
   if (answer.note) lines.push(answer.note);
@@ -484,28 +485,15 @@ export class TeamMemory {
   private answerNewest(question: string, scope: Scope, pool: Claim[]): MemoryAnswer {
     if (scope.mode !== "timeless") return this.answerValue(question, scope, pool);
     const attributes = [...new Set(pool.map((claim) => claim.attribute))].sort();
-    const followed: FollowedDoc[] = [];
-    const flagged: FlaggedDoc[] = [];
-    for (const attribute of attributes) {
-      const slice = pool.filter((claim) => claim.attribute === attribute);
-      const substantive = slice.filter((claim) => !claim.cosmetic);
-      const contenders = substantive.length ? substantive : slice;
-      if (!contenders.length) continue;
-      const winner = contenders.reduce((best, claim) => (better(rank(claim, scope.as_of), rank(best, scope.as_of)) ? claim : best));
-      followed.push({
-        attribute: winner.attribute,
-        value: winner.value,
-        doc_id: winner.doc_id,
-        source: winner.source_type,
-        edited: knownOn(winner, scope.as_of) ?? winner.edited,
-      });
-      flagged.push(...flagConflicts(winner, slice, this.docsById, scope.as_of));
-    }
-    if (!followed.length) return this.empty(question, scope);
+    if (!scope.entity_id || !attributes.length) return this.empty(question, scope);
+    const phrases = attributes.map((attribute) => ATTR_TO_PHRASE[attribute] ?? attribute.replaceAll("_", " "));
+    const recorded = phrases.length === 1 ? `the ${phrases[0]}` : `${phrases.slice(0, -1).map((phrase) => `the ${phrase}`).join(", ")} and the ${phrases[phrases.length - 1]}`;
     return finish({
-      question, skipped: false, mode: scope.mode, answer: followed.map((part) => part.value).join("; "), entity_id: scope.entity_id, attribute: null, as_of: scope.as_of,
-      chosen_doc_id: followed[0].doc_id, chosen_edited: followed[0].edited, chosen_source: followed[0].source,
-      flagged_older: flagged, followed, retrieval_count: pool.length, note: scope.note,
+      question, skipped: false, mode: scope.mode,
+      answer: `The ${scope.entity_id} pages do not say what ${scope.entity_id} is. They record ${recorded}.`,
+      entity_id: scope.entity_id, attribute: null, as_of: scope.as_of,
+      chosen_doc_id: null, chosen_edited: null, chosen_source: null,
+      flagged_older: [], followed: [], retrieval_count: pool.length, note: scope.note,
     });
   }
 

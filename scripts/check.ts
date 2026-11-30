@@ -62,22 +62,23 @@ if (undated.skipped || undated.mode !== "current" || undated.answer !== "Monday 
 const deploy = memory.ask("What is the deploy window for payments-api?");
 const sla = memory.ask("What is the SLA target for payments-api?");
 const timeless = memory.ask("What is payments-api?");
-const timelessCoversBoth = timeless.followed.length === 2
-  && timeless.followed.some((part) => part.value === deploy.answer && part.doc_id === deploy.chosen_doc_id)
-  && timeless.followed.some((part) => part.value === sla.answer && part.doc_id === sla.chosen_doc_id);
-if (timeless.skipped || timeless.mode !== "timeless" || timeless.attribute !== null || !timelessCoversBoth) {
-  console.error("a company question with no rule did not return each current rule", timeless.mode, timeless.attribute, timeless.followed);
+if (
+  timeless.skipped || timeless.mode !== "timeless" || timeless.attribute !== null || timeless.retrieval_count < 1 || timeless.followed.length || timeless.chosen_doc_id ||
+  timeless.text.includes(deploy.answer) || timeless.text.includes(sla.answer) ||
+  !/deploy window/i.test(timeless.text) || !/SLA target/i.test(timeless.text)
+) {
+  console.error("a company question with no rule stated rule values", timeless.mode, timeless.text);
   process.exit(1);
 }
 const tool = memory.ask("What is the primary tool for password-manager?");
 const retention = memory.ask("What is the retention period for password-manager?");
 const aboutPasswords = memory.ask("What is password-manager?");
-const passwordCoversBoth = aboutPasswords.mode === "timeless"
-  && !aboutPasswords.skipped
-  && aboutPasswords.followed.some((part) => part.value === tool.answer && part.doc_id === tool.chosen_doc_id)
-  && aboutPasswords.followed.some((part) => part.value === retention.answer && part.doc_id === retention.chosen_doc_id);
-if (!passwordCoversBoth) {
-  console.error("password-manager timeless answer did not match its two current pages", aboutPasswords.followed);
+if (
+  aboutPasswords.mode !== "timeless" || aboutPasswords.skipped || aboutPasswords.retrieval_count < 1 ||
+  aboutPasswords.text.includes(tool.answer) || aboutPasswords.text.includes(retention.answer) ||
+  !/primary tool/i.test(aboutPasswords.text) || !/retention period/i.test(aboutPasswords.text)
+) {
+  console.error("password-manager timeless answer stated rule values", aboutPasswords.text);
   process.exit(1);
 }
 const namedPassword = memory.ask("What is the primary tool for password-manager?");
