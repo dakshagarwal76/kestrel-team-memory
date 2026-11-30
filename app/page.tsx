@@ -12,6 +12,17 @@ const EXAMPLES = [
 ];
 
 type Flag = { doc_id: string; value: string; edited: string; reason: string; title: string | null };
+type Policy = {
+  name: string;
+  retrieve: boolean;
+  summary: string;
+  entity: string | null;
+  attribute: string | null;
+  as_of: string | null;
+  documents_considered: number;
+  reader: string;
+  note: string;
+};
 type Payload = {
   text: string;
   skipped: boolean;
@@ -22,6 +33,7 @@ type Payload = {
   chosen_edited: string | null;
   chosen_title: string | null;
   flagged_older: Flag[];
+  policy?: Policy;
 };
 
 export default function HomePage() {
@@ -94,6 +106,31 @@ export default function HomePage() {
       {error ? <p className="lede">{error}</p> : null}
       {result ? (
         <section className="result">
+          {result.policy ? (
+            <dl className="policy">
+              <div className="wide">{result.policy.summary}</div>
+              <dt>Policy</dt>
+              <dd>{result.policy.name.replaceAll("_", " ")}</dd>
+              <dt>Retrieve</dt>
+              <dd>{result.policy.retrieve ? "yes" : "no"}</dd>
+              <dt>Reader</dt>
+              <dd>{result.policy.reader}</dd>
+              <dt>Entity</dt>
+              <dd>{result.policy.entity ?? "none"}</dd>
+              <dt>Attribute</dt>
+              <dd>{result.policy.attribute ?? "none"}</dd>
+              <dt>As of</dt>
+              <dd>{result.policy.as_of ?? "none"}</dd>
+              <dt>Documents</dt>
+              <dd>{result.policy.documents_considered}</dd>
+              {result.policy.note ? (
+                <>
+                  <dt>Note</dt>
+                  <dd>{result.policy.note}</dd>
+                </>
+              ) : null}
+            </dl>
+          ) : null}
           <p>{result.text}</p>
           {result.chosen_doc_id ? (
             <div className="meta chosen">

@@ -116,6 +116,21 @@ button.ask:disabled { opacity: 0.6; cursor: wait; }
 
 .result p { font-size: 18px; line-height: 1.45; }
 
+.policy {
+  display: grid;
+  grid-template-columns: 148px 1fr;
+  gap: 6px 16px;
+  margin: 0 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-family: "Segoe UI", sans-serif;
+  font-size: 14px;
+}
+
+.policy dt { color: var(--muted); }
+.policy dd { margin: 0; }
+.policy .wide { grid-column: 1 / -1; color: var(--ink); }
+
 .meta, .flag {
   font-family: "Segoe UI", sans-serif;
   font-size: 14px;

@@ -4,11 +4,11 @@ type ChatResponse = {
   choices?: { message?: { content?: string } }[];
 };
 
-export async function answerClosedBook(question: string): Promise<string> {
+export async function answerClosedBook(question: string): Promise<{ text: string; model: string | null }> {
   const keys = [process.env.GROQ_API_KEY, process.env.GROQ_API_KEY_2].map((key) => key?.trim()).filter((key): key is string => Boolean(key));
   const model = process.env.GROQ_MODEL?.trim() || "llama-3.1-8b-instant";
   const base = (process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1").replace(/\/$/, "");
-  if (!keys.length) return "No language model key is configured.";
+  if (!keys.length) return { text: "No language model key is configured.", model: null };
 
   let last = "The model could not answer.";
   for (const key of keys) {
@@ -38,10 +38,10 @@ export async function answerClosedBook(question: string): Promise<string> {
       }
       const data = (await response.json()) as ChatResponse;
       const text = data.choices?.[0]?.message?.content?.trim();
-      if (text) return text;
+      if (text) return { text, model };
     } catch {
       last = "The model could not be reached.";
     }
   }
-  return last;
+  return { text: last, model: null };
 }
