@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Channel } from "@/components/channel";
 
 const EXAMPLES = [
   "What is Docker?",
@@ -144,7 +145,8 @@ export default function HomePage() {
           ))}
         </section>
       ) : null}
-      <p className="foot">Fictional company. The corpus is the Kestrel Pay wiki, Slack, postmortem, and meeting-note set.</p>
+      <Channel />
+      <p className="foot">Fictional company. Posted messages are added to the same corpus the questions read.</p>
     </main>
   );
 }

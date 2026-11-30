@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { TeamMemory, type MemoryAnswer } from "../lib/team-memory";
+import { decisionFromMessage, TeamMemory, type MemoryAnswer } from "../lib/team-memory";
 
 type Row = {
   question: string;
@@ -18,7 +18,41 @@ type Row = {
   flagged: { doc_id: string; value: string; edited: string; reason: string }[];
 };
 
+const parsed = decisionFromMessage("set the deploy window for payments-api to Friday 10:00-12:00 IST");
+if (parsed?.sentence !== "The deploy window for payments-api is Friday 10:00-12:00 IST.") {
+  console.error("message parser failed", parsed);
+  process.exit(1);
+}
+const approval = decisionFromMessage("who approves expense reimbursement is manager under 9000 else nisha");
+if (approval?.value !== "manager under 9000 else nisha") {
+  console.error("approval parser failed", approval);
+  process.exit(1);
+}
+
 const dataDir = path.join(process.cwd(), "data");
+const corpus = TeamMemory.readCorpus(dataDir);
+const withLive = TeamMemory.fromData(
+  [
+    ...corpus.docs,
+    {
+      doc_id: "D-live-test",
+      entity_id: "payments-api",
+      source_type: "slack",
+      title: "decision: payments-api deploy window",
+      text: "The deploy window for payments-api is Friday 10:00-12:00 IST.",
+      created_date: "2026-11-30",
+      last_edited_date: "2026-11-30",
+      edit_kind: "substantive",
+    },
+  ],
+  corpus.events,
+);
+const shifted = withLive.ask("What is the deploy window for payments-api now?");
+if (shifted.answer !== "Friday 10:00-12:00 IST" || shifted.chosen_doc_id !== "D-live-test") {
+  console.error("a new slack decision did not become current", shifted.answer, shifted.chosen_doc_id);
+  process.exit(1);
+}
+
 const memory = TeamMemory.fromDir(dataDir);
 const rows = JSON.parse(readFileSync(path.join(dataDir, "parity.json"), "utf8")) as Row[];
 const failures: string[] = [];

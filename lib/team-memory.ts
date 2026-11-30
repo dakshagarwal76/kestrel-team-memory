@@ -402,10 +402,15 @@ export class TeamMemory {
     private reference = REFERENCE,
   ) {}
 
-  static fromDir(dataDir: string): TeamMemory {
+  static readCorpus(dataDir: string): { docs: Doc[]; events: EventRow[] } {
     const ground = JSON.parse(readFileSync(path.join(dataDir, "ground_truth.json"), "utf8")) as { events: EventRow[] };
     const docs = readFileSync(path.join(dataDir, "documents.jsonl"), "utf8").split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line) as Doc);
-    return TeamMemory.fromData(docs, ground.events);
+    return { docs, events: ground.events };
+  }
+
+  static fromDir(dataDir: string, extra: Doc[] = []): TeamMemory {
+    const corpus = TeamMemory.readCorpus(dataDir);
+    return TeamMemory.fromData([...corpus.docs, ...extra], corpus.events);
   }
 
   static fromData(docs: Doc[], events: EventRow[]): TeamMemory {
@@ -527,4 +532,26 @@ export class TeamMemory {
       return `${doc?.title ?? ""} ${doc?.text ?? ""}`.toLowerCase().includes(name);
     });
   }
+}
+
+export function decisionFromMessage(text: string): { entityId: string; attribute: string; phrase: string; value: string; sentence: string } | null {
+  const found = text.match(/The (deploy window|SLA target|retention period|rollback owner|escalation channel|approval required|rotation length|primary tool) for ([a-z0-9-]+) is (.+?)\.(?=\s|$)/);
+  if (found) {
+    const attribute = found[1] === "SLA target" ? "sla_target" : PHRASES.find(([label]) => label === found[1].toLowerCase())?.[1] ?? "";
+    return { entityId: found[2], attribute, phrase: ATTR_TO_PHRASE[attribute], value: found[3], sentence: found[0] };
+  }
+  const lower = text.toLowerCase();
+  const entities = entitiesIn(lower);
+  const attribute = attributeIn(lower);
+  if (entities.length !== 1 || !attribute) return null;
+  const phrase = ATTR_TO_PHRASE[attribute];
+  const cues = ALIASES.filter(([, id]) => id === entities[0]).map(([alias]) => alias);
+  cues.push(phrase);
+  if (attribute === "sla_target") cues.push("sla");
+  let value = ` ${text} `;
+  for (const cue of cues.sort((a, b) => b.length - a.length)) value = value.replace(new RegExp(escapeReg(cue), "ig"), " ");
+  value = value.replace(/\b(the|for|is|to|now|set|update|change|make|should|be|becomes|will|please|a|an|our|who|approve|approves|approved)\b/gi, " ");
+  value = value.replace(/\s+/g, " ").replace(/^[\s,:\-]+|[\s.?!]+$/g, "").trim();
+  if (!value) return null;
+  return { entityId: entities[0], attribute, phrase, value, sentence: `The ${phrase} for ${entities[0]} is ${value}.` };
 }

@@ -143,6 +143,78 @@ button.ask:disabled { opacity: 0.6; cursor: wait; }
 
 .chosen { background: var(--pine-soft); margin: 0 -18px 8px; padding: 12px 18px; border-radius: 0 0 16px 16px; }
 
+.channel {
+  margin-top: 36px;
+  border: 1px solid #2b122c;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  font-family: "Segoe UI", sans-serif;
+  color: #1d1c1d;
+}
+
+.channel header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  background: #3f0e40;
+  color: #fff;
+  padding: 12px 16px;
+}
+
+.channel header span { color: #e8d5ea; font-size: 13px; }
+
+.thread { max-height: 360px; overflow: auto; padding: 8px 0; }
+
+.thread article {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 10px;
+  padding: 8px 16px;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: #1164a3;
+  color: white;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.who { display: flex; gap: 8px; align-items: baseline; }
+.who time { color: #616061; font-size: 12px; }
+.thread p, .empty { margin: 2px 0 0; white-space: pre-wrap; }
+.empty { padding: 16px; color: #616061; }
+
+.channel form {
+  display: grid;
+  grid-template-columns: 140px 1fr auto;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid #ddd;
+}
+
+.channel input {
+  border: 1px solid #c7c7c7;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.channel button {
+  background: #007a5a;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+.notice { margin: 0; padding: 0 16px 12px; color: #1e4a3a; }
+
 .foot {
   margin-top: 28px;
   color: var(--muted);
