@@ -7,10 +7,10 @@ import { useSavedModel } from "@/components/use-model";
 const EXAMPLES = [
   "What is Docker?",
   "What is the deploy window for payments-api?",
-  "What is the deploy window for payments-api now?",
-  "What was the deploy window for payouts-api on 1 May 2026?",
+  "What is payments-api?",
+  "What is the deploy window for payments-api on 8th Feb 2025?",
   "How did we handle the payments outage INC-0412?",
-  "How did we handle the cloud migration for corp-vpn?",
+  "What is the primary tool for password management?",
   "What is the deploy window for payments-api and payouts-api now?",
 ];
 
