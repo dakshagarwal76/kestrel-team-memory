@@ -71,7 +71,7 @@ export default function HomePage() {
           aria-label="Question"
         />
         <div className="row">
-          <span className="lede">General questions such as “What is Docker?” do not search the wiki.</span>
+          <span className="lede">A general question such as “What is Docker?” skips the wiki and is answered directly.</span>
           <button className="ask" type="submit" disabled={busy}>
             {busy ? "Looking…" : "Ask"}
           </button>
