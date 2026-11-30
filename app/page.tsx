@@ -83,6 +83,11 @@ export default function HomePage() {
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           aria-label="Question"
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            void ask();
+          }}
         />
         <div className="row">
           <span className="lede">A general question such as “What is Docker?” skips the wiki and uses the model on the Model page. Company questions still use the documents.</span>
