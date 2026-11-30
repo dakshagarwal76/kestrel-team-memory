@@ -362,7 +362,7 @@ function asOf(text: string, reference: string, eventId: string | null, events: M
     if (!parsed) return { as_of: reference, found: false, invalid: true, note: "" };
     return clamp(parsed, reference);
   }
-  const onDay = text.match(new RegExp(`\\bon\\s+(\\d{1,2})\\s+(${MONTH_RE})\\s+((?:19|20)\\d{2})\\b`, "i"));
+  const onDay = text.match(new RegExp(`\\bon\\s+(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(${MONTH_RE})\\s+((?:19|20)\\d{2})\\b`, "i"));
   if (onDay) {
     const parsed = calendarDay(Number(onDay[3]), MONTHS[onDay[2].toLowerCase()], Number(onDay[1]));
     if (!parsed) return { as_of: reference, found: false, invalid: true, note: "" };

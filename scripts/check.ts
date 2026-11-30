@@ -97,6 +97,15 @@ if (
   console.error("password management did not use the password-manager page", paraphrasedPassword.answer, paraphrasedPassword.chosen_doc_id);
   process.exit(1);
 }
+const spelled = memory.ask("What is the deploy window for payments-api on 8 February 2025?");
+const ordinal = memory.ask("What is the deploy window for payments-api on 8th feb 2025?");
+if (
+  spelled.as_of !== "2025-02-08" || spelled.mode !== "historical" ||
+  ordinal.mode !== "historical" || ordinal.as_of !== spelled.as_of || ordinal.answer !== spelled.answer || ordinal.chosen_doc_id !== spelled.chosen_doc_id
+) {
+  console.error("8th feb 2025 did not use the page from that day", ordinal.mode, ordinal.as_of, ordinal.answer, spelled.answer);
+  process.exit(1);
+}
 const stillCurrent = memory.ask("What is the deploy window for payments-api now?");
 if (stillCurrent.mode !== "current" || stillCurrent.answer !== "Monday 09:00-11:00 IST") {
   console.error("current cue was not kept", stillCurrent.mode, stillCurrent.answer);
