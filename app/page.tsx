@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { SiteMark } from "@/components/site-mark";
+import { useSavedModel } from "@/components/use-model";
 
 const EXAMPLES = [
   "What is Docker?",
@@ -41,20 +42,10 @@ type Payload = {
 
 export default function HomePage() {
   const [question, setQuestion] = useState(EXAMPLES[1]);
-  const [model, setModel] = useState("cursor");
-  const [models, setModels] = useState<Array<{ id: string; label: string }>>([{ id: "cursor", label: "Cursor" }]);
+  const model = useSavedModel();
   const [result, setResult] = useState<Payload | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    void fetch("/api/models")
-      .then((response) => response.json())
-      .then((data: { models?: Array<{ id: string; label: string }> }) => {
-        if (data.models?.length) setModels(data.models);
-      })
-      .catch(() => undefined);
-  }, []);
 
   async function ask(next = question, nextModel = model) {
     setBusy(true);
@@ -77,10 +68,7 @@ export default function HomePage() {
 
   return (
     <main className="page">
-      <div className="mark">
-        <span>Kestrel Pay</span>
-        <span><Link href="/decisions">#decisions</Link></span>
-      </div>
+      <SiteMark />
       <h1>Which page should we follow?</h1>
       <p className="lede">
         Ask about one system. A date uses the page that was true then. No date still reads the documents. “Now” uses the latest substantive page.
@@ -96,15 +84,8 @@ export default function HomePage() {
           onChange={(event) => setQuestion(event.target.value)}
           aria-label="Question"
         />
-        <div className="models" role="group" aria-label="Model">
-          {models.map((item) => (
-            <button key={item.id} type="button" data-on={model === item.id ? "true" : "false"} onClick={() => setModel(item.id)}>
-              {item.label}
-            </button>
-          ))}
-        </div>
         <div className="row">
-          <span className="lede">A general question such as “What is Docker?” skips the wiki. Cursor is the default model. Company questions still use the documents.</span>
+          <span className="lede">A general question such as “What is Docker?” skips the wiki and uses the model on the Model page. Company questions still use the documents.</span>
           <button className="ask" type="submit" disabled={busy}>
             {busy ? "Looking…" : "Ask"}
           </button>

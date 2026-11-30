@@ -1,13 +1,10 @@
-import Link from "next/link";
 import { Channel } from "@/components/channel";
+import { SiteMark } from "@/components/site-mark";
 
 export default function DecisionsPage() {
   return (
     <main className="page">
-      <div className="mark">
-        <span>Kestrel Pay</span>
-        <span><Link href="/">Ask</Link></span>
-      </div>
+      <SiteMark />
       <h1>#decisions</h1>
       <p className="lede">A message here is stored with the wiki. The next question reads it.</p>
       <Channel />
