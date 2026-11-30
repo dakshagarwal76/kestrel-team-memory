@@ -90,7 +90,6 @@ export default function HomePage() {
           }}
         />
         <div className="row">
-          <span className="lede">A general question such as “What is Docker?” skips the wiki and uses the model on the Model page. Company questions still use the documents.</span>
           <button className="ask" type="submit" disabled={busy}>
             {busy ? "Looking…" : "Ask"}
           </button>
